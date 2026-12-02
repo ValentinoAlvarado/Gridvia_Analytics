@@ -22,5 +22,4 @@ paths:
 
 storage:
   local_artifact_root: artifacts/experiments
-  drive_root: \${GRIDVIA_DRIVE_ROOT:}
   drive_archive_folder: Gridvia_Analytics

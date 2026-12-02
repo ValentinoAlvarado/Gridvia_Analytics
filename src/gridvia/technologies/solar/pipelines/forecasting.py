@@ -49,6 +49,18 @@ class SolarForecastingPipeline:
         nominal = static_features.set_index("item_id")["pot_inst_mw"].to_dict()
         cleaner = PhysicalCleaner(self.cfg, nominal)
         generation = cleaner.filter_inclusion(generation)
+        included_ids = set(generation["item_id"].unique())
+        if not included_ids:
+            raise ValueError(
+                "No solar plants satisfy the configured minimum operating-history criterion"
+            )
+        meteorology = meteorology.loc[
+            meteorology["item_id"].isin(included_ids)
+        ].copy()
+        static_features = static_features.loc[
+            static_features["item_id"].isin(included_ids)
+        ].copy()
+
         frequency = self.cfg.get("resolucion", {}).get("coes_salida", "1h")
         validator = TemporalValidator(freq=frequency)
         unified = validator.unify(generation, meteorology)

@@ -8,8 +8,9 @@ class PhysicalCleaner:
     """Mark physically implausible or full-day shutdown observations as missing.
 
     The notebook's later corrected full-day procedure resets the pointwise mask
-    before applying the daily rule. Therefore the default reproduces that final
-    procedure (full_day_only), rather than silently combining two alternatives.
+    before applying the daily rule. The default therefore reproduces that final
+    procedure (full_day_only), while pointwise and combined alternatives remain
+    explicit options.
     """
 
     def __init__(self, cfg, nominal: dict[str, float]) -> None:
@@ -24,7 +25,11 @@ class PhysicalCleaner:
         self.mode = limits.get("mode", "full_day_only")
 
     def filter_inclusion(self, largo: pd.DataFrame) -> pd.DataFrame:
-        """Retain plants with at least umbral_meses between first/last real generation."""
+        """Retain plants with at least umbral_meses of operating history.
+
+        Preserve the original notebook criterion: duration in hours divided by
+        730, rounded to one decimal, then compared with the configured threshold.
+        """
         required = {"item_id", "timestamp", "potencia_mw"}
         missing = required - set(largo.columns)
         if missing:
@@ -38,8 +43,8 @@ class PhysicalCleaner:
             if operating.empty:
                 continue
             hours = (operating.max() - operating.min()).total_seconds() / 3600 + 1
-            months = hours / (24 * 30.4375)
-            if months >= self.umbral_meses:
+            operating_months = round(hours / 730, 1)
+            if operating_months >= self.umbral_meses:
                 included.append(item_id)
         return frame.loc[frame["item_id"].isin(included)].reset_index(drop=True)
 
