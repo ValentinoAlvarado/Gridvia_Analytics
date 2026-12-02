@@ -1,0 +1,78 @@
+experiment:
+  id: solar_forecasting_v1
+  technology: solar
+  objective: day_ahead_power_forecasting
+  description: Solar generation forecasting with expanding-window walk-forward backtesting
+
+periodo:
+  inicio: "2018-01-01"
+  fin: "2026-05-01"
+
+modelo:
+  walkforward:
+    prediction_length: 24
+    hist_min_dias: 365
+    stride_dias: 90
+    time_limit_fit: null
+    preset: default
+    memory_limit_mb: 14000
+    eval_metric: SQL
+    eval_metric_seasonal_period: 24
+
+  covariables:
+    - ghi
+    - t_air
+    - hr
+    - wind_speed
+    - pressure
+    - precip_mm
+
+  quantiles: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+
+  shap:
+    lags:
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+      - 23
+      - 24
+      - 25
+      - 47
+      - 48
+      - 49
+      - 71
+      - 72
+      - 73
+      - 95
+      - 96
+      - 97
+      - 119
+      - 120
+      - 121
+      - 143
+      - 144
+      - 145
+      - 167
+      - 168
+      - 169
+      - 335
+      - 336
+      - 337
+      - 503
+      - 504
+      - 505
+      - 671
+      - 672
+      - 673
+      - 719
+      - 720
+      - 721
+    target_quantile: 0.5
+
+  nubosidad:
+    bins: [-0.01, 0.2, 0.6, 1.01]
+    labels: [Despejado, Parc. Nublado, Muy Nublado]

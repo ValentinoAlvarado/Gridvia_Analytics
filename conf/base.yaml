@@ -1,0 +1,26 @@
+project:
+  name: Gridvia Analytics
+  version: 0.1.0
+  description: Computational research software for renewable-energy systems
+
+timezone: America/Lima
+
+paths:
+  data_root: data
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  coes_csv: data/raw/coes_csv
+  era5_land: data/raw/era5_land
+  era5_tcc: data/raw/era5_tcc
+  fichas: data/raw/fichas
+  openmeteo: data/raw/openmeteo_hf
+  experiments: artifacts/experiments
+  figures: artifacts/figures
+  reports: artifacts/reports
+  logs: artifacts/logs
+
+storage:
+  local_artifact_root: artifacts/experiments
+  drive_root: \${GRIDVIA_DRIVE_ROOT:}
+  drive_archive_folder: Gridvia_Analytics

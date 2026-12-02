@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "gridvia-analytics"
 version = "0.1.0"
-description = "Computational research software for renewable-energy generation and forecasting"
+description = "Computational research software for renewable-energy systems"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -13,28 +13,40 @@ dependencies = [
     "pandas>=2.0",
     "scipy>=1.11",
     "PyYAML>=6.0",
+    "requests>=2.31",
 ]
 
 [project.optional-dependencies]
 solar = [
     "autogluon.timeseries>=1.5.0",
-    "xarray",
+    "pvlib>=0.10",
+    "xarray>=2024.1",
     "netCDF4",
     "h5netcdf",
-    "requests",
+    "cdsapi",
     "pyarrow",
     "matplotlib",
     "seaborn",
     "shap",
-    "pvlib",
-    "cdsapi",
     "openpyxl",
+    "xlrd",
+]
+notebooks = [
+    "ipykernel>=6.29",
+    "jupyterlab>=4.0",
 ]
 dev = [
     "pytest>=8.0",
     "pytest-cov>=5.0",
     "ruff>=0.6",
 ]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["gridvia*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

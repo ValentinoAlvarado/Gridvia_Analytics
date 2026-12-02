@@ -1,56 +1,78 @@
 # Gridvia Analytics
 
-Computational research software for renewable-energy generation, forecasting and model evaluation.
+Computational research software for renewable-energy systems.
+
+Gridvia is organized as one Python package with reusable platform components and independent technology-specific scientific models. The repository currently contains a solar-generation research workflow. Wind, hydroelectric and thermoelectric implementations are future work, not completed modules.
 
 ## Scope
 
-This repository contains software only: Python modules, model implementations, experiment configurations, notebooks used to execute and document experiments, and automated tests.
+Version source code, experiment definitions, notebooks, tests and documentation. Keep raw datasets, trained predictors, model checkpoints, prediction archives and generated research outputs outside Git.
 
-It does **not** contain hardware designs, firmware, PCB layouts, large source datasets, trained model checkpoints or generated experiment outputs.
+This is a software-only repository. Hardware schematics, PCB layouts, embedded firmware and physical prototypes belong in separate engineering projects.
 
-The currently retained scientific workflow is solar-generation forecasting. Wind, hydroelectric, thermoelectric and other technologies are future extensions; they are not considered implemented merely because directories or configuration examples exist.
+## Architecture
 
-## Repository principles
+    conf/
+      base.yaml
+      technologies/solar.yaml
+      experiments/solar/forecasting_v1.yaml
 
-1. **Python modules contain implementation.** Reusable acquisition, preprocessing, feature engineering, training, validation and evaluation logic belongs in importable modules.
-2. **Notebooks are thin experiment interfaces.** A notebook should load a configuration, call reusable functions/classes, inspect results and document scientific decisions. It should not become the canonical location for pipeline implementations.
-3. **YAML describes experiments.** Technology-specific physical assumptions and experiment parameters must not leak into shared utilities.
-4. **Scientific models remain technology-specific.** Common software interfaces are useful; forcing incompatible physical equations into one abstraction is not.
-5. **Generated artifacts live outside Git.** Raw data, fitted models, checkpoints, predictions and large outputs must use external storage.
-6. **Every experiment must be traceable.** Record configuration, data provenance, code revision, model version, units, temporal resolution and evaluation protocol.
+    notebooks/
+      solar/                  Thin experiment entry points
+      solar/legacy/           Original research notebooks; migration reference
 
-## Current layout
+    src/gridvia/
+      core/                   Layered config and artifact storage
+      data/sources/           Shared source interface
+      evaluation/             Shared evaluation metrics
+      technologies/solar/
+        sources/              COES / ERA5 / technical-sheet adapters
+        data/                 Consolidation, physical cleaning, validation
+        features/             Static solar-plant features
+        models/               Smart persistence and walk-forward forecasting
+        bias_correction/      Solar meteorological bias correction
+        pipelines/            Reusable solar workflow orchestration
 
-```text
-conf/                         Existing solar workflow configuration
-data/                         Local datasets; excluded from Git
-models/                       Local trained artifacts; excluded from Git
-notebooks/solar/legacy/       Original notebooks retained during migration
-src/                          Existing Python implementation under audit
-```
-
-The current `src/` modules are being audited and migrated incrementally. Some files are scaffolds with unfinished methods. Do not assume that every class or pipeline phase is operational until it has tests and an end-to-end run.
-
-## Local artifact storage
-
-Keep training and checkpoint writes on a local disk first. After a run completes successfully, archive the complete experiment artifact directory to a Google Drive for desktop synchronized folder. This avoids treating a cloud-synced folder as a high-I/O training filesystem.
-
-Set the environment variable `GRIDVIA_DRIVE_ROOT` to the local synchronized Google Drive path. Do not commit absolute machine-specific paths or credentials.
-
-The repository's local `models/` directory is ignored by Git. This rule is deliberately anchored at the repository root so Python packages such as `src/models/` remain versionable.
+    tests/
+    docs/
 
 ## Environment
 
-The project currently uses Python 3.13 in the local development environment. Dependencies are being moved from the legacy `requirements.txt` into `pyproject.toml` extras as the package boundaries are finalized.
+The local development environment uses Python 3.13. Install the package and solar research dependencies into the project's existing environment:
 
-## Migration policy
+    python -m pip install -e ".[solar,notebooks,dev]"
 
-Work on `refactor/software-multitechnology` until the solar workflow has a verified, reproducible end-to-end execution. Keep `master` unchanged until review. Remove hardware, firmware, PCB and manuscript-output material from this software repository; preserve the original Git history on `master`.
+Install only the base package and development tools for core utilities:
 
-## Planned direction
+    python -m pip install -e ".[dev]"
 
-- shared software: configuration, data contracts, units, data quality, experiment tracking and evaluation;
-- technology packages: solar, wind, hydro, thermoelectric and other technologies, each with its own scientific assumptions;
-- one configuration per experiment;
-- one or more thin notebooks per model/experiment;
-- tests for numerical behavior, physical invariants, data contracts and integration.
+## Configuration
+
+Configuration is layered in this order:
+
+1. conf/base.yaml: common paths and project settings.
+2. conf/technologies/solar.yaml: solar sources, physical cleaning rules and plant registry.
+3. conf/experiments/solar/forecasting_v1.yaml: dates, forecasting parameters and evaluation settings.
+
+Load the active solar experiment:
+
+    from gridvia.core import Config
+    cfg = Config.for_experiment("solar", "forecasting_v1")
+
+Do not put machine-specific absolute paths, cookies, API keys or credentials in YAML committed to Git. Keep secrets in ignored local files or environment variables.
+
+## Data and model artifacts
+
+Default local locations are under data/ and artifacts/; both are excluded from Git. Configure Google Drive for desktop with GRIDVIA_DRIVE_ROOT to archive completed experiment artifacts:
+
+    $env:GRIDVIA_DRIVE_ROOT = "G:\My Drive"
+
+Use gridvia.core.storage.ArtifactStore to create local experiment directories and archive completed runs. Training should occur locally; archive only after the run finishes. This repository does not use the Google Drive API or store Google credentials.
+
+## Scientific reproducibility
+
+Every experiment should record its configuration, source data provenance, code revision, temporal resolution, timezone, target and covariates with units, validation rules, random seed (where applicable), and evaluation protocol. The default solar cleaning mode reproduces the final full-day shutdown rule in the original notebook; pointwise and combined modes remain selectable.
+
+## Current implementation status
+
+Read docs/migration/status.md before relying on any pipeline component. The original notebooks are retained under notebooks/solar/legacy/ as evidence and migration references; they are not the intended execution interface.
