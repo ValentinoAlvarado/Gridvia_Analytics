@@ -200,28 +200,40 @@ class StaticFeatureBuilder:
                 time.sleep(2)
         return None
 
-    def build(self, largo: pd.DataFrame) -> pd.DataFrame:
-        """Return one static-feature row per configured plant with a COES sheet."""
-        gis = self._fetch_gis()
-        plants = self.cfg.plantas
-        source_rows = []
-        for plant in plants:
-            name = plant.get("nombre_gis")
-            attributes = gis.get(name)
-            if attributes is None:
-                raise KeyError(f"Solar plant {plant['item_id']} not found in OSINERGMIN GIS: {name}")
-            group = largo.loc[largo["item_id"] == plant["item_id"]]
-            if group.empty:
-                continue
-            source_rows.append({
-                "item_id": plant["item_id"],
-                "lat": attributes.get("LATITUD"),
-                "lon": attributes.get("LONGITUD"),
-                "pot_inst_mw": attributes.get("POT_INST"),
-                "inicio_csv": pd.to_datetime(group["timestamp"]).min(),
-                "fin_csv": pd.to_datetime(group["timestamp"]).max(),
-            })
-        meteo_input = pd.DataFrame(source_rows)
+    def build(
+        self,
+        largo: pd.DataFrame,
+        meteo_input: pd.DataFrame | None = None,
+    ) -> pd.DataFrame:
+        """Return static features, reusing the GIS-derived meteo input when supplied."""
+        if meteo_input is None:
+            gis = self._fetch_gis()
+            source_rows = []
+            for plant in self.cfg.plantas:
+                name = plant.get("nombre_gis")
+                attributes = gis.get(name)
+                if attributes is None:
+                    raise KeyError(
+                        f"Solar plant {plant['item_id']} not found in OSINERGMIN GIS: {name}"
+                    )
+                group = largo.loc[largo["item_id"] == plant["item_id"]]
+                if group.empty:
+                    continue
+                source_rows.append({
+                    "item_id": plant["item_id"],
+                    "lat": attributes.get("LATITUD"),
+                    "lon": attributes.get("LONGITUD"),
+                    "pot_inst_mw": attributes.get("POT_INST"),
+                    "inicio_csv": pd.to_datetime(group["timestamp"]).min(),
+                    "fin_csv": pd.to_datetime(group["timestamp"]).max(),
+                })
+            meteo_input = pd.DataFrame(source_rows)
+        else:
+            required = {"item_id", "lat", "lon", "pot_inst_mw"}
+            missing = required - set(meteo_input.columns)
+            if missing:
+                raise ValueError(f"meteo_input is missing columns: {sorted(missing)}")
+            meteo_input = meteo_input.copy()
         if meteo_input.empty:
             raise ValueError("No configured solar plants matched the generation dataset")
 
