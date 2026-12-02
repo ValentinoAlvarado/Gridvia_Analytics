@@ -95,7 +95,10 @@ class PlantConsolidator:
         wide = wide.loc[~wide.index.duplicated(keep="first")]
         wide = wide.resample(self.output_frequency, label="right", closed="right").mean()
 
-        configured_ids = getattr(self.cfg, "item_ids", [])
+        try:
+            configured_ids = self.cfg.item_ids
+        except (AttributeError, KeyError):
+            configured_ids = []
         if configured_ids:
             missing_plants = [plant for plant in configured_ids if plant not in wide.columns]
             if missing_plants:
