@@ -49,3 +49,8 @@ buscar_secretos.local.*
 # Logs / temporary files
 *.log
 *.tmp
+
+# Local SQLite caches
+.om_cache.sqlite
+*.sqlite-wal
+*.sqlite-shm
