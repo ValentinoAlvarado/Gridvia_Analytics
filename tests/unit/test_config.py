@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from gridvia.core import Config
-from gridvia.core.config import _deep_merge
+from nomoyra.core import Config
+from nomoyra.core.config import _deep_merge
 
 ROOT = Path(__file__).resolve().parents[2]
 

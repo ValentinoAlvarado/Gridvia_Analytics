@@ -1,82 +1,98 @@
-# Gridvia Analytics
+# Nomoyra Analytics
 
-Computational research software for renewable-energy systems. The project is being renamed to Nomoyra; the Python import package remains `gridvia` until the namespace migration is completed and validated.
+Software-only computational research platform for renewable-energy systems.
 
-The repository is structured as one Python package with reusable platform components and independent technology-specific scientific models. The implemented domain is the solar-generation research workflow. Wind, hydroelectric and thermoelectric implementations are future work, not completed modules.
+The canonical Python distribution is **nomoyra-analytics** and the import package is **nomoyra**. The GitHub repository URL retains its historical slug, `Gridvia_Analytics`, during the migration to avoid breaking existing clones and links.
+
+Solar PV is the first implemented technology. Wind, hydroelectric and thermoelectric are explicit extension points only; their physical equations and variable schemas are not fabricated or claimed as implemented.
 
 ## Scope
 
-Version source code, experiment definitions, one notebook per research problem, tests and documentation. Keep raw datasets, trained predictors, model checkpoints, prediction archives and generated research outputs outside Git.
+Version source code, experiment definitions, tests, documentation and one notebook per scientific problem. Keep raw datasets, trained predictors, checkpoints, daily predictions and generated research outputs outside Git.
 
-This is a software-only repository. Hardware schematics, PCB layouts, embedded firmware and physical prototypes belong in separate engineering projects.
+This repository is software-only. Hardware design, PCB, embedded firmware and physical prototype files are out of scope.
 
-## Architecture
+## Repository structure
 
     conf/
       base.yaml
-      technologies/solar.yaml
-      experiments/solar/forecasting_v1.yaml
+      technologies/
+        solar.yaml
+        wind.yaml
+        hydro.yaml
+        thermoelectric.yaml
+      experiments/solar/
+        forecasting_v1.yaml
 
-    notebooks/
-      solar/
-        solar_generation_forecasting.ipynb
+    notebooks/solar/
+      solar_generation_forecasting.ipynb
 
-    src/gridvia/
-      core/                   Configuration, stage cache and artifact storage
-      data/sources/           Shared source interface
-      evaluation/             Shared evaluation metrics
-      technologies/solar/
-        sources/              COES / ERA5 / Open-Meteo adapters
-        data/                 Consolidation, physical cleaning, validation
-        features/             Static solar-plant features
-        models/               Solar baselines and walk-forward forecasting
-        bias_correction/      Solar meteorological bias correction
-        pipelines/            Reusable solar workflow orchestration
+    src/nomoyra/
+      core/                       domain, contracts, registries, execution, cache, storage
+      data/                       shared sources and dataset repositories
+      evaluation/                 technology-neutral forecast metrics
+      technologies/
+        solar/                    PV-specific data, physics, models and experiments
+        wind/                     extension boundary
+        hydro/                    extension boundary
+        thermoelectric/           extension boundary
+      applications/
+        energy_management/        software-only flexible-load simulation
 
-    tests/
-    docs/
+    src/gridvia/                   temporary backward-compatible re-exports
+
+## Object-oriented contracts and cardinality
+
+- One active `TechnologyModule` per registered physical technology code.
+- One `ExperimentSpec` declares exactly one target, plus zero or more covariates and static variables.
+- One technology module validates many `EnergyAsset` objects.
+- One `ModelRegistry` entry maps each model ID to one model instance; an experiment can compare multiple model IDs.
+- One `SourceRegistry` entry maps each provider/source ID to one adapter.
+- A `PipelineRegistry` contains many `PipelineStep` objects with declared dependencies, inputs, parameters and outputs.
+
+The definitions are in `src/nomoyra/core/domain.py`, `contracts.py`, `registry.py` and `execution.py`. See `docs/architecture/domain-contracts.md`.
 
 ## Notebook policy
 
-There is one operational notebook for the solar research problem. The complete original solar notebook was restored from Git history: 91 cells (81 code, 10 Markdown), including acquisition, preprocessing, forecasting, Taylor diagrams, permutation importance, SHAP, cloud-regime analysis, MBCn, three-condition experiments, cold-start and TRI/statistical tests.
+The solar forecasting notebook contains the original **91 cells (81 code, 10 Markdown)**. Those source cells are preserved. The migration ledger in `docs/migration/notebook-cell-map.md` maps the original analysis responsibilities to reusable modules.
 
-The notebook is currently in a transition state: 32 code cells exceed 50 lines because their original implementations were restored intact to prevent scientific content loss. The refactor target is to move those implementations into reusable modules and reduce notebook cells to short orchestration calls (approximately 50 lines maximum). A cell must not be removed until its replacement is tested for scientific equivalence. The notebook content is the migration reference, not proof that every analysis has already been modularized.
+The notebook has **not yet** been reduced to the target of approximately 10 lines per code cell. A code cell must not be deleted or rewritten until its replacement has been compared with the original saved outputs and scientific criteria. This prevents a second loss of research content.
 
-## Environment
+## Installation
 
-The local development environment uses Python 3.13. Install the package and solar research dependencies into the project's existing environment:
+Use the existing project virtual environment:
 
     python -m pip install -e ".[solar,notebooks,dev]"
 
-Install only the base package and development tools for core utilities:
+For core development tests without optional solar integrations:
 
     python -m pip install -e ".[dev]"
 
 ## Configuration
 
-Configuration is layered in this order:
+Configuration precedence is:
 
-1. `conf/base.yaml`: common paths and project settings.
-2. `conf/technologies/solar.yaml`: solar sources, physical cleaning rules and plant registry.
-3. `conf/experiments/solar/forecasting_v1.yaml`: dates, forecasting parameters and evaluation settings.
+1. `conf/base.yaml`: common paths, project and storage.
+2. `conf/technologies/<technology>.yaml`: technology-specific physical/source settings.
+3. `conf/experiments/<technology>/<experiment>.yaml`: dates, target, covariates, models and experiment parameters.
 
-Load the active solar experiment:
-
-    from gridvia.core import Config
+    from nomoyra.core import Config
     cfg = Config.for_experiment("solar", "forecasting_v1")
 
-Do not put machine-specific absolute paths, cookies, API keys or credentials in YAML committed to Git. Keep secrets in ignored local files or environment variables.
+Do not commit machine-specific paths, credentials, cookies, API keys or secrets.
 
-## Data and model artifacts
+## Data, predictors and Google Drive
 
-Raw datasets live under `data/`; existing trained models and walk-forward outputs live under the repository-root `models/` directory. Both are excluded from Git. The walk-forward runner is intended to reuse `models/walkforward_v1/` and existing `fit_YYYYMMDD` predictors rather than creating a second model store. This resume behavior still needs local validation against the actual fit directories before a new training run.
+Raw data stay under `data/`; model fits and prediction archives stay under `models/`. Both are excluded from Git. The walk-forward runner keeps the pre-existing `models/walkforward_v1/` location.
 
-Google Drive archival is a separate operation. Do not move existing model directories until the Drive root is configured and a verified archive has been created.
+`ArtifactCache` records inputs, parameters and output metadata. Valid legacy Parquets can be adopted after schema checks. Recognized AutoGluon fits and daily prediction Parquets are preserved and reused. A stale or malformed manifest-backed output causes an explicit error instead of silent overwrite.
 
-## Scientific reproducibility
+Google Drive for desktop can be configured with `NOMOYRA_DRIVE_ROOT`. Archiving is explicit and writes a zip plus SHA-256 file; the workflow does not move or delete local datasets or predictors.
 
-Every experiment should record its configuration, source data provenance, code revision, temporal resolution, timezone, target and covariates with units, validation rules, random seed (where applicable), and evaluation protocol. The default solar cleaning mode reproduces the final full-day shutdown rule in the original notebook; pointwise and combined modes remain selectable.
+## Validation
 
-## Current implementation status
+    python -m ruff check src tests
+    python -m pytest -v
+    python -m compileall -q src tests
 
-Read `docs/migration/status.md` before relying on any pipeline component. The original research cells are preserved in the single operational notebook while their implementations are migrated and validated as reusable Python modules.
+Live COES/CDS/Open-Meteo/GIS integration and numerical equivalence of every extracted analysis remain separate validation gates. Review `docs/migration/status.md` before running expensive acquisition, MBCn or model fitting.

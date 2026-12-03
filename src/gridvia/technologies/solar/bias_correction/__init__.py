@@ -1,4 +1,2 @@
-"""Solar meteorological bias-correction algorithms."""
-from .mbcn import COVARS, MBCn, corregir_planta
-
-__all__ = ["COVARS", "MBCn", "corregir_planta"]
+"""Backward-compatible re-export; canonical code lives in nomoyra.technologies.solar.bias_correction."""
+from nomoyra.technologies.solar.bias_correction import *  # noqa: F401,F403

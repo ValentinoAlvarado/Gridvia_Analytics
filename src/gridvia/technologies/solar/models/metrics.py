@@ -1,4 +1,2 @@
-"""Solar package export for the shared AutoGluon PearsonR scorer."""
-from gridvia.evaluation.metrics.pearson import PearsonR
-
-__all__ = ["PearsonR"]
+"""Backward-compatible re-export; canonical code lives in nomoyra.technologies.solar.models.metrics."""
+from nomoyra.technologies.solar.models.metrics import *  # noqa: F401,F403

@@ -1,4 +1,4 @@
-from gridvia.core.cache import ArtifactCache
+from nomoyra.core.cache import ArtifactCache
 
 
 def test_cache_is_current_when_inputs_and_outputs_match(tmp_path) -> None:

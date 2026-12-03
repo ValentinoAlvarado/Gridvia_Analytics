@@ -1,0 +1,1 @@
+"""Cross-technology software applications."""

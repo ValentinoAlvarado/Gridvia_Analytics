@@ -1,5 +1,2 @@
-"""Shared platform primitives."""
-from .config import Config
-from .storage import ArtifactStore
-
-__all__ = ["Config", "ArtifactStore"]
+"""Backward-compatible re-export; canonical code lives in nomoyra.core."""
+from nomoyra.core import *  # noqa: F401,F403

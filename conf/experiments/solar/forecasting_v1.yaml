@@ -76,3 +76,22 @@ modelo:
   nubosidad:
     bins: [-0.01, 0.2, 0.6, 1.01]
     labels: [Despejado, Parc. Nublado, Muy Nublado]
+
+analysis:
+  terrain_nmae_table1:
+    CARHUAQUERO: 0.044
+    CLEMESI: 0.035
+    INTIPAMPA: 0.034
+    MAJES: 0.022
+    MATARANI: 0.040
+    MOQUEGUA_FV: 0.043
+    PANAMERICANA: 0.041
+    REPARTICION: 0.023
+    RUBI: 0.037
+    TACNA: 0.056
+    YARUCAYA: 0.041
+
+bias_correction:
+  minimum_overlap: 2000
+  iterations: 30
+  seed: 1

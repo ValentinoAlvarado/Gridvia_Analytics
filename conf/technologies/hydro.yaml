@@ -1,0 +1,11 @@
+technology:
+  id: hydro
+  name: Hydroelectric power
+  status: planned_not_implemented
+  variables: []
+  models: []
+  implementation_gate:
+    - define plant, reservoir, catchment and turbine asset ontology
+    - define head, flow, storage and turbine-state variables
+    - specify hydraulic conversion and operational constraints
+    - validate water balance and data aggregation

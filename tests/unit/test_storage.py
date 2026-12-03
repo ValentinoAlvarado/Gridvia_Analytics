@@ -1,6 +1,6 @@
 import zipfile
 
-from gridvia.core.storage import ArtifactStore
+from nomoyra.core.storage import ArtifactStore
 
 
 def test_archive_completed_experiment(tmp_path) -> None:
@@ -14,7 +14,7 @@ def test_archive_completed_experiment(tmp_path) -> None:
     archived = store.archive_experiment("solar", "forecasting_v1")
 
     assert archived.is_file()
-    assert archived.parent == drive / "Gridvia_Analytics" / "solar"
+    assert archived.parent == drive / "Nomoyra_Analytics" / "solar"
     assert archived.with_suffix(".zip.sha256").is_file()
     with zipfile.ZipFile(archived) as archive:
         assert archive.namelist() == ["metrics.json"]
@@ -28,6 +28,6 @@ def test_archive_requires_configured_drive(tmp_path) -> None:
     try:
         store.archive_experiment("solar", "exp1")
     except RuntimeError as exc:
-        assert "GRIDVIA_DRIVE_ROOT" in str(exc)
+        assert "NOMOYRA_DRIVE_ROOT" in str(exc)
     else:
         raise AssertionError("Expected missing Drive configuration to fail")

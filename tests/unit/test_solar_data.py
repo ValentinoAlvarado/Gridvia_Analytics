@@ -1,8 +1,8 @@
 import pandas as pd
 import pytest
 
-from gridvia.core.config import Config
-from gridvia.technologies.solar.data import (
+from nomoyra.core.config import Config
+from nomoyra.technologies.solar.data import (
     PhysicalCleaner,
     PlantConsolidator,
     TemporalValidator,

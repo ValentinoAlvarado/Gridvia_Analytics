@@ -1,7 +1,7 @@
 project:
-  name: Gridvia Analytics
-  version: 0.1.0
-  description: Computational research software for renewable-energy systems
+  name: Nomoyra Analytics
+  version: 0.2.0
+  description: Modular computational research software for renewable-energy systems
 
 timezone: America/Lima
 
@@ -23,4 +23,4 @@ paths:
 
 storage:
   local_artifact_root: artifacts/experiments
-  drive_archive_folder: Gridvia_Analytics
+  drive_archive_folder: Nomoyra_Analytics
