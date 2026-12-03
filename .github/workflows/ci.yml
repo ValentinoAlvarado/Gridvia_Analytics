@@ -20,6 +20,9 @@ jobs:
           cache: pip
       - name: Install package and development dependencies
         run: python -m pip install -e ".[dev]"
+      - name: Preview Ruff import fixes
+        run: |
+          python -m ruff check --fix --diff src/gridvia/core/cache.py src/gridvia/technologies/solar/sources/openmeteo.py || true
       - name: Run Ruff
         run: python -m ruff check src tests
       - name: Run tests
