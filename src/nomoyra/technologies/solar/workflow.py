@@ -1,14 +1,15 @@
 """Solar research orchestration with resumable acquisition and preparation stages."""
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 import pandas as pd
 
 from nomoyra.core.cache import ArtifactCache
 from nomoyra.core.config import Config
-from nomoyra.technologies.solar.data import PlantConsolidator, PhysicalCleaner
+from nomoyra.technologies.solar.data import PhysicalCleaner, PlantConsolidator
+from nomoyra.technologies.solar.experiments.mbcn import SolarMBCnExperiment
 from nomoyra.technologies.solar.features.static import StaticFeatureBuilder
 from nomoyra.technologies.solar.pipelines.forecasting import (
     SolarForecastingPipeline,
@@ -18,7 +19,6 @@ from nomoyra.technologies.solar.sources.coes import COESDownloader
 from nomoyra.technologies.solar.sources.era5 import ERA5Downloader
 from nomoyra.technologies.solar.sources.fichas import FichaDownloader
 from nomoyra.technologies.solar.sources.openmeteo import OpenMeteoHistoricalDownloader
-from nomoyra.technologies.solar.experiments.mbcn import SolarMBCnExperiment
 
 
 class SolarResearchWorkflow:
@@ -314,12 +314,15 @@ class SolarResearchWorkflow:
     def correct_meteorology(self) -> dict:
         self.prepare()
         self.acquire_openmeteo()
+        bias_config = self.config.get("bias_correction", {})
         runner = SolarMBCnExperiment(
             output_dir=self.models / "biascorr_v1",
             cache=self.cache,
-            minimum_overlap=int(self.config.get("bias_correction", {}).get("minimum_overlap", 2_000)),
-            iterations=int(self.config.get("bias_correction", {}).get("iterations", 30)),
-            seed=int(self.config.get("bias_correction", {}).get("seed", 1)),
+            minimum_overlap=int(
+                bias_config.get("minimum_overlap", 2_000)
+            ),
+            iterations=int(bias_config.get("iterations", 30)),
+            seed=int(bias_config.get("seed", 1)),
         )
         return runner.run(
             self.pipeline.prepared.unified,

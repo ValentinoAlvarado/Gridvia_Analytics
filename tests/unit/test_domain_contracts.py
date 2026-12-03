@@ -3,10 +3,18 @@ import pytest
 
 from nomoyra.core.contracts import ForecastModel, SourceAdapter
 from nomoyra.core.domain import (
-    EnergyAsset, ExperimentSpec, GeoLocation, TechnologyCode,
-    VariableRole, VariableSpec,
+    EnergyAsset,
+    ExperimentSpec,
+    GeoLocation,
+    TechnologyCode,
+    VariableRole,
+    VariableSpec,
 )
-from nomoyra.core.registry import ModelRegistry, SourceRegistry, TechnologyRegistry
+from nomoyra.core.registry import (
+    ModelRegistry,
+    SourceRegistry,
+    TechnologyRegistry,
+)
 from nomoyra.technologies.solar import SolarPVModule
 
 

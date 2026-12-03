@@ -6,8 +6,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from nomoyra.data.sources.elevation import OpenElevationSource
 from nomoyra.applications.energy_management.flexible_load import FlexibleLoadController
+from nomoyra.data.sources.elevation import OpenElevationSource
 from nomoyra.technologies.solar.analysis.diagnostics import SolarForecastDiagnostics
 from nomoyra.technologies.solar.analysis.importance import (
     SolarPermutationImportance,
@@ -17,7 +17,10 @@ from nomoyra.technologies.solar.analysis.mbcn_diagnostics import MBCnDiagnostics
 from nomoyra.technologies.solar.analysis.quality import SolarDataQuality
 from nomoyra.technologies.solar.analysis.reporting import ResearchTableRenderer
 from nomoyra.technologies.solar.analysis.smart_persistence import SmartPersistenceAudit
-from nomoyra.technologies.solar.analysis.taylor import TaylorDiagramPlotter, TaylorStatistics
+from nomoyra.technologies.solar.analysis.taylor import (
+    TaylorDiagramPlotter,
+    TaylorStatistics,
+)
 from nomoyra.technologies.solar.analysis.visualization import SolarVisualization
 from nomoyra.technologies.solar.data.cloud_cover import ERA5CloudCoverReader
 from nomoyra.technologies.solar.experiments.cold_start import SolarColdStartEvaluator

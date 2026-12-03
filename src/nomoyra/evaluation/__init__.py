@@ -1,4 +1,4 @@
 """Technology-neutral forecast evaluation."""
-from .metrics.forecasting import ForecastMetricSet, ForecastMetrics
+from .metrics.forecasting import ForecastMetrics, ForecastMetricSet
 
-__all__ = ["ForecastMetricSet", "ForecastMetrics"]
+__all__ = ["ForecastMetrics", "ForecastMetricSet"]

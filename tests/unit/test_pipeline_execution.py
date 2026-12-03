@@ -1,9 +1,16 @@
 from nomoyra.core.cache import ArtifactCache
 from nomoyra.core.domain import (
-    ExperimentSpec, TechnologyCode, VariableRole, VariableSpec,
+    ExperimentSpec,
+    TechnologyCode,
+    VariableRole,
+    VariableSpec,
 )
 from nomoyra.core.execution import (
-    ExperimentContext, PipelineRegistry, PipelineRunner, PipelineStep, StepStatus,
+    ExperimentContext,
+    PipelineRegistry,
+    PipelineRunner,
+    PipelineStep,
+    StepStatus,
 )
 
 
