@@ -53,9 +53,21 @@ El núcleo común no define ni inventa variables o ecuaciones físicas para los 
 - Google Drive no se considera conectado ni probado. El almacenamiento externo sigue requiriendo una ruta local `NOMOYRA_DRIVE_ROOT`.
 - La rama remota no tiene directorios `.egg-info` versionados. Los metadatos instalados en el entorno local no se han inspeccionado ni eliminado, porque este flujo no tiene acceso a `.venv` en el equipo local.
 
-## Validaciones pendientes fuera del repositorio remoto
+## Validación CI completada en el repositorio remoto
 
-La validación CI posterior al commit debe ejecutar Ruff, pytest y compileall. Además, en el checkout local existente y usando su entorno virtual actual, falta ejecutar instalación editable y comprobar los metadatos efectivos de pip. Las integraciones de COES/CDS/OSINERGMIN/Open-Meteo, el parseo de los archivos locales, la carga/reanudación de predictores y la equivalencia científica requieren datos/credenciales que no existen en el árbol Git.
+GitHub Actions, ejecución de push **#53**, commit `b1374258f5486673d6ae2f02971154fc859ddb5c`:
+
+- Instalación editable `.[dev]`: aprobada.
+- `python -m ruff check src tests`: aprobado.
+- `python -m pytest`: **43 passed**.
+- `python -m compileall -q src tests`: aprobado.
+- Entorno de CI: Python 3.13.18 en Linux.
+
+La CI de este repositorio instala el extra `dev`, no todos los extras `solar` y `notebooks`. Por tanto, no sustituye la validación de instalación completa en el entorno local del usuario.
+
+## Validaciones locales e integración aún pendientes
+
+En el checkout local existente y usando su entorno virtual actual, falta ejecutar `pip install -e ".[solar,notebooks,dev]"` y comprobar los metadatos instalados. Las integraciones de COES/CDS/OSINERGMIN/Open-Meteo, el parseo de los archivos locales, la carga/reanudación de predictores y la equivalencia científica requieren datos y credenciales que no están en el árbol Git. Los resultados locales no se han simulado.
 
 ## Renombrar el repositorio GitHub
 
