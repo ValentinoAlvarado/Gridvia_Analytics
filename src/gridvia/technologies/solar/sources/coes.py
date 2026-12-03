@@ -9,7 +9,6 @@ import requests
 
 from gridvia.data.sources.base import DataSource
 
-
 BASE_URL = "https://www.coes.org.pe/Portal/mediciones/medidoresgeneracion"
 
 EMPRESAS = (
