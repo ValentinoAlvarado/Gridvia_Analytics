@@ -1,9 +1,9 @@
 """Technology-neutral energy assets, variables and experiment definitions."""
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
-from collections.abc import Mapping
 from typing import Any
 
 
