@@ -33,7 +33,7 @@ class SolarPlottingMixin:
 
     def export_research_tables(self) -> dict[str, tuple[str, str]]:
         outputs = {}
-        leaderboard = self.leaderboard()
+        self.leaderboard()
         scorecard = self.scorecard()
         outputs["leaderboard_mean"] = tuple(map(str, self.tables.render(
             scorecard.mean_by_model.reset_index(),

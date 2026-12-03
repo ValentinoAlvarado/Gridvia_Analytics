@@ -1,8 +1,8 @@
 """Immutable, validated input preparation for solar walk-forward forecasts."""
 from __future__ import annotations
 
-from dataclasses import dataclass
 import hashlib
+from dataclasses import dataclass
 
 import pandas as pd
 
@@ -25,7 +25,7 @@ class WalkForwardDataset:
         static_features: pd.DataFrame,
         covariates: tuple[str, ...],
         minimum_history_days: int,
-    ) -> "WalkForwardDataset":
+    ) -> WalkForwardDataset:
         required = {"item_id", "timestamp", "potencia_mw", *covariates}
         missing = required - set(generation_weather.columns)
         if missing:

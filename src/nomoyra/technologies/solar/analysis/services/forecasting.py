@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from nomoyra.technologies.solar.analysis.diagnostics import SolarForecastDiagnostics
+from nomoyra.technologies.solar.analysis.plotting import SolarForecastPlotter
 from nomoyra.technologies.solar.analysis.smart_persistence import SmartPersistenceAudit
 from nomoyra.technologies.solar.analysis.taylor import TaylorDiagramPlotter, TaylorStatistics
 from nomoyra.technologies.solar.data.cloud_cover import ERA5CloudCoverReader

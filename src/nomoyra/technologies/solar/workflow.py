@@ -1,8 +1,6 @@
 """Public solar research workflow assembled from focused orchestration phases."""
 from __future__ import annotations
 
-from pathlib import Path
-
 from nomoyra.core.cache import ArtifactCache
 from nomoyra.core.config import Config
 from nomoyra.technologies.solar.orchestration import (
