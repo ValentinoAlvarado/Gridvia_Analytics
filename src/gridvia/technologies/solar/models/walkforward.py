@@ -143,7 +143,11 @@ class WalkForwardRunner:
                     fits_loaded += 1
                 else:
                     if fit_path.exists():
-                        self._release_and_remove(fit_path)
+                        raise RuntimeError(
+                            f"Existing fit directory is not a recognized AutoGluon "
+                            f"predictor (missing predictor.pkl): {fit_path}. "
+                            "It has been preserved; inspect it before training."
+                        )
                     predictor = TimeSeriesPredictor(
                         prediction_length=self.prediction_length,
                         target="potencia_mw",
