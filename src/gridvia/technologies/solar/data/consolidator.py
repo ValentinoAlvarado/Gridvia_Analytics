@@ -91,7 +91,7 @@ class PlantConsolidator:
         if not files:
             raise FileNotFoundError(f"No monthly COES CSV files found in {self.raw_dir}")
 
-        wide = pd.concat((self._read_month(path) for path in files)).sort_index()
+        wide = pd.concat(self._read_month(path) for path in files).sort_index()
         wide = wide.loc[~wide.index.duplicated(keep="first")]
         wide = wide.resample(self.output_frequency, label="right", closed="right").mean()
 

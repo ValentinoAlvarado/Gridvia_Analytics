@@ -70,7 +70,7 @@ class Config:
         technology_path: str | Path,
         experiment_path: str | Path,
         project_root: str | Path | None = None,
-    ) -> "Config":
+    ) -> Config:
         base_path = Path(base_path).resolve()
         technology_path = Path(technology_path).resolve()
         experiment_path = Path(experiment_path).resolve()
@@ -85,7 +85,7 @@ class Config:
         technology: str,
         experiment: str,
         config_root: str | Path = "conf",
-    ) -> "Config":
+    ) -> Config:
         root = Path(config_root).resolve()
         return cls.from_files(
             root / "base.yaml",
@@ -95,7 +95,7 @@ class Config:
         )
 
     @classmethod
-    def load(cls, path: str | Path = "conf/config.yaml") -> "Config":
+    def load(cls, path: str | Path = "conf/config.yaml") -> Config:
         """Load the former single-file + sibling-YAML layout during migration."""
         path = Path(path).resolve()
         data = _read_yaml(path)

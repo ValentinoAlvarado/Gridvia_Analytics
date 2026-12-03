@@ -14,12 +14,13 @@ Uso:
     largo_meteo = era5.procesar(df_meteo_input) # DataFrame de covariables
 """
 
-import os
 import io
+import os
 import zipfile
-import requests
+
 import numpy as np
 import pandas as pd
+import requests
 
 from gridvia.data.sources.base import DataSource
 
@@ -77,7 +78,8 @@ class ERA5Downloader(DataSource):
 
             nombre_gis = NOMBRE_GIS.get(item_id)
             if nombre_gis is None or nombre_gis not in gis:
-                print(f"AVISO: {item_id} sin coordenada en GIS"); continue
+                print(f"AVISO: {item_id} sin coordenada en GIS")
+                continue
             info = gis[nombre_gis]
             filas.append({
                 "item_id": item_id, "lat": info["LATITUD"], "lon": info["LONGITUD"],
@@ -110,7 +112,8 @@ class ERA5Downloader(DataSource):
             item_id = fila["item_id"]
             out_path = os.path.join(self.raw_dir, f"{item_id}.nc")
             if os.path.exists(out_path) and os.path.getsize(out_path) > 10_000:
-                print(f"  {item_id:14}  ya existe, salto"); continue
+                print(f"  {item_id:14}  ya existe, salto")
+                continue
             inicio, fin = fila["inicio_csv"], fila["fin_csv"]
             rango = f"{inicio.strftime('%Y-%m-%d')}/{fin.strftime('%Y-%m-%d')}"
             print(f"  {item_id:14}  pidiendo ({rango})...")
@@ -134,7 +137,8 @@ class ERA5Downloader(DataSource):
         import xarray as xr
         zip_path = os.path.join(self.raw_dir, f"{item_id}.nc")
         if not os.path.exists(zip_path):
-            print(f"  {item_id:14}  no encontrado, salto"); return None
+            print(f"  {item_id:14}  no encontrado, salto")
+            return None
         datasets = []
         # Los .nc de ERA5-Land timeseries vienen comprimidos como ZIP
         with zipfile.ZipFile(zip_path, "r") as zf:

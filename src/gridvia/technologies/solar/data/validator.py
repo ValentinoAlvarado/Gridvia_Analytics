@@ -54,7 +54,10 @@ class TemporalValidator:
             missing_count = len(expected.difference(stamps))
             if len(irregular) or missing_count:
                 problems.append(
-                    f"{item_id}: irregular_steps={len(irregular)}, missing_timestamps={missing_count}"
+                    (
+                        f"{item_id}: irregular_steps={len(irregular)}, "
+                        f"missing_timestamps={missing_count}"
+                    )
                 )
         if problems:
             raise ValueError(

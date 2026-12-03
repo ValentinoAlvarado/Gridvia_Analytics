@@ -269,8 +269,16 @@ if __name__ == "__main__":
 
     print("\n=== Precipitación (variable intermitente, evaluación en 2 componentes) ===")
     d = diag["precip_mm"]
-    print(f"  Error frecuencia seca:  crudo {d['err_frac_seca_raw']:.4f}  ->  corregido {d['err_frac_seca_cor']:.4f}")
-    print(f"  KS intensidad (húmedos): crudo {d['ks_intensidad_raw']:.4f}  ->  corregido {d['ks_intensidad_cor']:.4f}")
+    print(
+        "  Error frecuencia seca: "
+        f"crudo {d['err_frac_seca_raw']:.4f}  ->  corregido "
+        f"{d['err_frac_seca_cor']:.4f}"
+    )
+    print(
+        "  KS intensidad (húmedos): "
+        f"crudo {d['ks_intensidad_raw']:.4f}  ->  corregido "
+        f"{d['ks_intensidad_cor']:.4f}"
+    )
 
     print("\n=== Preservación de dependencia (correlación cruzada GHI-t_air) ===")
     print(f"  ERA5:         {era5[['ghi','t_air']].corr().iloc[0,1]:.3f}")

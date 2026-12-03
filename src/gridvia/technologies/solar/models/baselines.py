@@ -1,8 +1,6 @@
 """Smart-persistence baseline for photovoltaic generation forecasting."""
 from __future__ import annotations
 
-from typing import Optional
-
 import numpy as np
 import pandas as pd
 import pvlib
@@ -28,8 +26,8 @@ class SmartPersistenceModelV2(AbstractTimeSeriesModel):
     def _fit(
         self,
         train_data: TimeSeriesDataFrame,
-        val_data: Optional[TimeSeriesDataFrame] = None,
-        time_limit: Optional[float] = None,
+        val_data: TimeSeriesDataFrame | None = None,
+        time_limit: float | None = None,
         **kwargs,
     ) -> None:
         static = train_data.static_features
@@ -58,7 +56,7 @@ class SmartPersistenceModelV2(AbstractTimeSeriesModel):
     def _predict(
         self,
         data: TimeSeriesDataFrame,
-        known_covariates: Optional[TimeSeriesDataFrame] = None,
+        known_covariates: TimeSeriesDataFrame | None = None,
         **kwargs,
     ) -> TimeSeriesDataFrame:
         horizon = self.prediction_length
