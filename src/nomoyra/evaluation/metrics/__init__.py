@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from importlib import import_module
 
-from .forecasting import ForecastMetricSet, ForecastMetrics
+from .forecasting import ForecastMetrics, ForecastMetricSet
 
 
 def __getattr__(name: str):
