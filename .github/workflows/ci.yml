@@ -10,7 +10,7 @@ on:
       - master
 
 jobs:
-  tests:
+  quality:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,6 +20,8 @@ jobs:
           cache: pip
       - name: Install package and development dependencies
         run: python -m pip install -e ".[dev]"
+      - name: Run Ruff
+        run: python -m ruff check src tests
       - name: Run tests
         run: python -m pytest
       - name: Compile Python source
