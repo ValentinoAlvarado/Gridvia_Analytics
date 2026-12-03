@@ -1,8 +1,8 @@
 # Gridvia Analytics
 
-Computational research software for renewable-energy systems.
+Computational research software for renewable-energy systems. The project is being renamed to Nomoyra; the Python import package remains `gridvia` until the namespace migration is completed and validated.
 
-Gridvia is one Python package with reusable platform components and independent technology-specific scientific models. The current implemented research workflow is solar generation forecasting. Wind, hydroelectric and thermoelectric implementations are future work, not completed modules.
+The repository is structured as one Python package with reusable platform components and independent technology-specific scientific models. The implemented domain is the solar-generation research workflow. Wind, hydroelectric and thermoelectric implementations are future work, not completed modules.
 
 ## Scope
 
@@ -29,7 +29,7 @@ This is a software-only repository. Hardware schematics, PCB layouts, embedded f
         sources/              COES / ERA5 / Open-Meteo adapters
         data/                 Consolidation, physical cleaning, validation
         features/             Static solar-plant features
-        models/               Smart persistence and walk-forward forecasting
+        models/               Solar baselines and walk-forward forecasting
         bias_correction/      Solar meteorological bias correction
         pipelines/            Reusable solar workflow orchestration
 
@@ -38,9 +38,9 @@ This is a software-only repository. Hardware schematics, PCB layouts, embedded f
 
 ## Notebook policy
 
-There is one operational notebook for the solar-generation forecasting problem. Acquisition, preprocessing, MBCn and walk-forward training are stages inside that notebook; they are not separate notebooks. Each code cell is kept below approximately 50 lines and delegates implementation to modules under `src/gridvia/`.
+There is one operational notebook for the solar research problem. The complete original solar notebook was restored from Git history: 91 cells (81 code, 10 Markdown), including acquisition, preprocessing, forecasting, Taylor diagrams, permutation importance, SHAP, cloud-regime analysis, MBCn, three-condition experiments, cold-start and TRI/statistical tests.
 
-The notebook checks existing COES CSVs, ERA5 files, technical sheets, Open-Meteo Parquets, MBCn outputs, AutoGluon fits and daily prediction Parquets before doing work. Intermediate Parquet files use an input/parameter/output stage manifest. If an older Parquet exists without a manifest, the notebook adopts it once after a schema check and records the current inputs.
+The notebook is currently in a transition state: 32 code cells exceed 50 lines because their original implementations were restored intact to prevent scientific content loss. The refactor target is to move those implementations into reusable modules and reduce notebook cells to short orchestration calls (approximately 50 lines maximum). A cell must not be removed until its replacement is tested for scientific equivalence. The notebook content is the migration reference, not proof that every analysis has already been modularized.
 
 ## Environment
 
@@ -69,9 +69,9 @@ Do not put machine-specific absolute paths, cookies, API keys or credentials in 
 
 ## Data and model artifacts
 
-Raw datasets live under `data/`; existing trained models and walk-forward outputs live under the repository-root `models/` directory. Both are excluded from Git. The walk-forward runner deliberately uses `models/walkforward_v1/` so it resumes the existing `fit_YYYYMMDD` directories and daily predictions instead of creating a second model store.
+Raw datasets live under `data/`; existing trained models and walk-forward outputs live under the repository-root `models/` directory. Both are excluded from Git. The walk-forward runner is intended to reuse `models/walkforward_v1/` and existing `fit_YYYYMMDD` predictors rather than creating a second model store. This resume behavior still needs local validation against the actual fit directories before a new training run.
 
-Google Drive archival is a separate operation and has not been connected to the model store yet. Do not move the existing model directories until the Drive root is configured and a verified archive has been created.
+Google Drive archival is a separate operation. Do not move existing model directories until the Drive root is configured and a verified archive has been created.
 
 ## Scientific reproducibility
 
@@ -79,4 +79,4 @@ Every experiment should record its configuration, source data provenance, code r
 
 ## Current implementation status
 
-Read `docs/migration/status.md` before relying on any pipeline component. The original multi-cell notebook remains recoverable from the pre-refactor Git history; this branch contains one operational solar notebook. Taylor diagrams, permutation importance, SHAP, reliability/error reports, cloud-regime analysis, cold-start, three-condition comparisons and TRI statistics are not yet fully migrated into tested modules.
+Read `docs/migration/status.md` before relying on any pipeline component. The original research cells are preserved in the single operational notebook while their implementations are migrated and validated as reusable Python modules.
