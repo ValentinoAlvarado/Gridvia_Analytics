@@ -13,6 +13,7 @@ class TaylorSummary:
     sigma_observed: float
     by_model: pd.DataFrame
     by_asset: pd.DataFrame
+    observed_by_asset: pd.DataFrame
 
 
 class TaylorStatistics:
@@ -39,11 +40,17 @@ class TaylorStatistics:
     ) -> TaylorSummary:
         reference = predictions.loc[predictions["model"] == reference_model]
         observed = []
+        observed_rows = []
         for asset, group in reference.groupby("item_id"):
             capacity = capacity_by_asset.get(str(asset))
             values = group["potencia_mw"].dropna().to_numpy(float)
             if capacity and len(values) >= 2:
-                observed.append(float(np.std(values, ddof=1) / capacity))
+                sigma_observed = float(np.std(values, ddof=1) / capacity)
+                observed.append(sigma_observed)
+                observed_rows.append({
+                    "item_id": asset, "sigma_observed": sigma_observed,
+                    "n_observed": len(values),
+                })
         if not observed:
             raise ValueError(f"No observations for reference model {reference_model}")
         rows = []
@@ -68,7 +75,10 @@ class TaylorStatistics:
             sigma_pred=("sigma_pred", "median"), R=("R", "median"),
             cRMSD=("cRMSD", "median"), n_plantas=("item_id", "nunique"),
         )
-        return TaylorSummary(float(np.median(observed)), by_model, by_asset)
+        observed_by_asset = pd.DataFrame(observed_rows)
+        return TaylorSummary(
+            float(np.median(observed)), by_model, by_asset, observed_by_asset
+        )
 
 
 class TaylorDiagramPlotter:
@@ -94,3 +104,40 @@ class TaylorDiagramPlotter:
         figure.savefig(destination, dpi=200, bbox_inches="tight")
         plt.close(figure)
         return destination
+
+    def plot_by_asset(
+        self, summary: TaylorSummary, output_dir: str | Path
+    ) -> list[Path]:
+        """Create one Taylor polar plot per plant, preserving per-plant statistics."""
+        import matplotlib.pyplot as plt
+
+        root = Path(output_dir)
+        root.mkdir(parents=True, exist_ok=True)
+        outputs = []
+        observed = summary.observed_by_asset.set_index("item_id")
+        for asset, group in summary.by_asset.groupby("item_id"):
+            if asset not in observed.index:
+                continue
+            sigma = float(observed.loc[asset, "sigma_observed"])
+            figure, axis = plt.subplots(
+                figsize=(7, 6), subplot_kw={"projection": "polar"}
+            )
+            axis.scatter(0, sigma, marker="*", s=150, label="Observed")
+            for _, row in group.iterrows():
+                angle = np.arccos(np.clip(float(row["R"]), -1, 1))
+                axis.scatter(
+                    angle, float(row["sigma_pred"]), s=55,
+                    label=str(row["model"]),
+                )
+            axis.set_theta_zero_location("E")
+            axis.set_theta_direction(-1)
+            axis.set_thetamin(0)
+            axis.set_thetamax(180)
+            axis.set_title(f"Taylor diagram — {asset}")
+            axis.legend(loc="upper left", bbox_to_anchor=(1.02, 1), fontsize=7)
+            figure.tight_layout()
+            destination = root / f"taylor_{asset}.png"
+            figure.savefig(destination, dpi=200, bbox_inches="tight")
+            plt.close(figure)
+            outputs.append(destination)
+        return outputs

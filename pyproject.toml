@@ -49,7 +49,7 @@ package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["nomoyra*", "gridvia*"]
+include = ["nomoyra*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -51,3 +51,26 @@ class SolarTrainingDataValidator:
         invalid = report.loc[report["missing"] > 0]
         if not invalid.empty:
             raise ValueError(f"Known covariates contain NaNs: {invalid.to_dict('records')}")
+
+    def to_timeseries_frame(
+        self, frame: pd.DataFrame, static_features: pd.DataFrame
+    ):
+        """Adapt a validated solar frame to AutoGluon's TimeSeriesDataFrame."""
+        from autogluon.timeseries import TimeSeriesDataFrame
+
+        self.validate_schema(frame)
+        if "item_id" not in static_features:
+            raise ValueError("static_features must include item_id")
+        missing = set(frame["item_id"].unique()) - set(static_features["item_id"])
+        if missing:
+            raise ValueError(
+                f"Static solar features missing item_ids: {sorted(missing)}"
+            )
+        indexed = static_features.set_index("item_id")
+        selected = indexed.loc[sorted(frame["item_id"].unique())].copy()
+        return TimeSeriesDataFrame.from_data_frame(
+            frame,
+            id_column="item_id",
+            timestamp_column="timestamp",
+            static_features_df=selected,
+        )

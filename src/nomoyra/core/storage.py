@@ -35,7 +35,6 @@ class ArtifactStore:
         configured_drive = (
             drive_root
             or os.environ.get("NOMOYRA_DRIVE_ROOT")
-            or os.environ.get("GRIDVIA_DRIVE_ROOT")
         )
         self.drive_root = (
             Path(configured_drive).expanduser().resolve()

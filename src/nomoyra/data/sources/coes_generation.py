@@ -106,6 +106,37 @@ class COESDownloader(DataSource):
             timeout=120,
         )
 
+    def download_month(self, year: int, month: int) -> Path:
+        """Download one month for a controlled connectivity/data-format check.
+
+        Existing non-empty files are reused. Existing incomplete files are
+        preserved and raise an error; this method never overwrites artifacts.
+        """
+        year, month = int(year), int(month)
+        if not 1 <= month <= 12:
+            raise ValueError("COES month must be between 1 and 12")
+        destination = self.raw_dir / f"solar_{year}_{month:02d}.csv"
+        if destination.exists():
+            if destination.is_file() and destination.stat().st_size > 2_000:
+                return destination
+            raise RuntimeError(
+                f"Existing COES monthly file is incomplete and was preserved: {destination}"
+            )
+        last_day = calendar.monthrange(year, month)[1]
+        session = self._make_session()
+        response = self._download_month(
+            session, f"01/{month:02d}/{year}", f"{last_day:02d}/{month:02d}/{year}"
+        )
+        if not self._is_csv(response):
+            raise RuntimeError(
+                f"COES did not return a valid CSV for {year}-{month:02d}; "
+                f"status={response.status_code}, bytes={len(response.content)}"
+            )
+        temporary = destination.with_name(f"{destination.name}.tmp")
+        temporary.write_bytes(response.content)
+        temporary.replace(destination)
+        return destination
+
     def download(self) -> list[Path]:
         session = self._make_session()
         downloaded = []

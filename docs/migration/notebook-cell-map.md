@@ -1,53 +1,73 @@
-# Solar notebook cell-to-module migration map
+# Matriz de migración del notebook solar
 
-Source of truth: `master/main.ipynb`, containing 91 cells (81 code, 10 Markdown). Active working copy: `notebooks/solar/solar_generation_forecasting.ipynb`.
+## Identidad y conservación
 
-This ledger records extraction, not proven numerical equivalence. Keep every original cell until the replacement has been compared against saved intermediate data, metrics, tables or figures.
+- Notebook de origen: `master/main.ipynb` en el baseline de esta rama.
+- Notebook activo: `notebooks/solar/solar_generation_forecasting.ipynb`.
+- Estructura preservada: **91 celdas; 81 de código y 10 Markdown**.
+- Límite verificado en el nuevo archivo: **7 líneas de código por celda como máximo**.
+- No se ejecutó el notebook durante esta reestructuración. Las salidas embebidas de celdas se limpiaron para evitar presentar resultados antiguos como resultados de la nueva implementación.
+- El notebook ahora contiene llamadas a servicios, inspección de resultados y comentarios explícitos de pendientes. No contiene bucles, funciones, clases, fórmulas, transformaciones de pandas, entrenamiento ni preparación de gráficos.
+- Que el notebook cumpla el contrato de interfaz no demuestra equivalencia numérica. Las pruebas científicas indicadas abajo siguen abiertas cuando no hay datasets/resultados históricos accesibles.
 
-| Original cells | Responsibility | New module | Status |
+## Correspondencia celda por celda
+
+| Celda | Responsabilidad de la celda original | Destino actual | Estado real |
 |---:|---|---|---|
-| 0–4 | Introduction, dependencies and layered configuration | `nomoyra.core.Config`, `pyproject.toml` | Extracted |
-| 5–10 | COES monthly downloads and resume | `COESDownloader` | Extracted; live COES validation pending |
-| 11–12 | Monthly CSV consolidation | `PlantConsolidator` | Extracted; result parity pending |
-| 13–15 | Operating history, 18 months and 0.05 MW | `SolarDataQuality`, `PhysicalCleaner` | Thresholds encoded; validate against the source table |
-| 16–18 | OSINERGMIN GIS and meteo input | `ERA5Downloader.tabla_insumo` | Extracted; GIS integration pending |
-| 19 | ERA5-Land timeseries | `ERA5Downloader.descargar` | Extracted; live CDS validation pending |
-| 20–21 | ERA5 total cloud cover and ZIP/NetCDF | `ERA5CloudCoverDownloader`, `ERA5CloudCoverReader` | Extracted; timestamp parity pending |
-| 22 | ERA5 derived meteorological variables and UTC−5 | `ERA5Downloader.procesar` | Extracted; numerical parity pending |
-| 23, 26 | Visual time alignment and stopped days | `SolarVisualization` | Partially extracted; stopped-day figure remains pending |
-| 24–25 | Pointwise/full-day P-vs-GHI cleaning | `PhysicalCleaner` | Extracted; physical truth-table regression tests pending |
-| 27 | Valid days and hours | `SolarDataQuality.valid_days` | Extracted; summary parity pending |
-| 28 | Hourly-grid integrity | `TemporalValidator` | Extracted and unit-tested |
-| 29 | Spearman GHI thresholds >0, 5, 10, 50, 100 | `SolarDataQuality.ghi_threshold_sensitivity` | Thresholds and 100-row per-plant gate encoded |
-| 30 | Spearman heatmap and distribution | `SolarVisualization.correlation_eda` | Extracted; figure parity pending |
-| 31–33 | COES sheets, PV static features and elevation | `FichaDownloader`, `StaticFeatureBuilder`, `OpenElevationSource` | Extracted; 11-workbook parity pending |
-| 34–38 | Training schema and missing-value inspection | `SolarTrainingDataValidator` | Extracted; report parity pending |
-| 39 | Pearson correlation scorer | `PearsonR` | Extracted |
-| 40 | PV Smart Persistence baseline | `SmartPersistenceModelV2` | Existing model module; numerical parity pending |
-| 41–43 | AutoGluon walk-forward | `WalkForwardRunner`, `SolarForecastingPipeline` | Extracted; saved-fit resume validation pending |
-| 44–50 | Forecast metrics and baseline comparison | `ForecastMetrics`, `SmartPersistenceAudit` | Extracted; original metric parity pending |
-| 51–54 | Taylor statistics and diagrams | `TaylorStatistics`, `TaylorDiagramPlotter` | Extracted; figure/value parity pending |
-| 55–59 | Permutation importance | `SolarPermutationImportance` | Extracted; AutoGluon API version validation pending |
-| 60 | SHAP for DirectTabular q=0.5 | `SolarShapAnalyzer` | Extracted; booster/feature parity pending |
-| 61–64 | Forecast plots, reliability, hourly error and model/plant comparison | `SolarVisualization`, `SolarForecastDiagnostics` | Main outputs extracted; report parity pending |
-| 65–67 | TCC/cloud regimes | `ERA5CloudCoverReader`, `SolarForecastDiagnostics.cloud_regimes` | Extracted; local-time join/categories pending |
-| 68–70 | Open-Meteo Historical Forecast | `OpenMeteoHistoricalDownloader` | Extracted with date/coordinate-aware cache; live provider pending |
-| 71–73 | MBCn and distribution diagnostics | `SolarMBCnExperiment`, `MBCnDiagnostics` | Extracted; series and statistic parity pending |
-| 74 | ERA5/raw/corrected conditions | `ThreeConditionExperiment` | Evaluation extracted; separate condition inference pending |
-| 75 | CLEMESI flexible-load simulation | `FlexibleLoadController` | Parameters retained; compare exact 24-hour state series |
-| 76–87 | Cold-start and additional assets | `SolarColdStartEvaluator` | Predictor inference extracted; source/preparation flow pending |
-| 88 | 5×5, 9-km Riley TRI | `TerrainRuggednessAnalyzer` | Geometry/formula encoded; compare 11-plant TRI table |
-| 89–90 | Paired SQL/Wilcoxon analysis | `PairedForecastTests` | Generic paired test extracted; exact original score/pairs pending |
+| 0–1 | Introducción, alcance y entorno | Markdown preservado; dependencias en `pyproject.toml` | Preservado |
+| 2 | Versión del paquete | `nomoyra.__version__` | Delegado |
+| 3–4 | Configuración del experimento y servicios | `Config`, `SolarResearchWorkflow`, `SolarAnalysisWorkflow` | Delegado |
+| 5–10 | Descarga COES, sesión, prueba de un mes y descarga reanudable | `COESDownloader.download_month`, `SolarResearchWorkflow.acquire_coes` | Implementado; validación live con cookie pendiente |
+| 11–12 | Consolidación mensual CSV a formato largo | `PlantConsolidator`, `SolarResearchWorkflow.consolidate_generation` | Implementado; paridad de filas/valores pendiente |
+| 13–15 | Historia operativa, umbral 0.05 MW y mínimo 18 meses | `PhysicalCleaner.filter_inclusion`, `SolarDataQuality` | Implementado; contraste con tabla original pendiente |
+| 16–18 | GIS OSINERGMIN y tabla de coordenadas/cobertura | `ERA5Downloader.tabla_insumo`, `SolarResearchWorkflow.build_meteo_input` | Implementado; correspondencia GIS pendiente |
+| 19 | Descarga ERA5-Land por planta | `ERA5Downloader.descargar` | Implementado; acceso CDS/credenciales pendiente |
+| 20–21 | Total Cloud Cover y lectura ZIP/NetCDF | `ERA5CloudCoverDownloader`, `ERA5CloudCoverReader` | Implementado; cobertura/alineación temporal pendiente |
+| 22 | Variables derivadas ERA5 y conversión a hora Perú | `ERA5Downloader.procesar` | Implementado; comparación numérica pendiente |
+| 23 | Alineación visual de RUBI, CARHUAQUERO y YARUCAYA | `SolarDataAccessMixin.alignment_samples` | Delegado; inspección visual pendiente |
+| 24 | Limpieza puntual P-vs-GHI exploratoria | `PhysicalCleaner.mark_pointwise` | Implementado; tabla de verdad científica pendiente |
+| 25 | Corrección de limpieza por parada de día completo | `PhysicalCleaner.mark_full_day`, `SolarResearchWorkflow.prepare` | Implementado; paridad de timestamps/NaN pendiente |
+| 26 | Diagnóstico visual de paradas de día completo | `SolarForecastPlotter.stopped_day_diagnostics` | Implementado; comparación de figuras pendiente |
+| 27 | Días válidos, días con NaN, horas válidas | `SolarDataQuality.valid_days`, `SolarAnalysisWorkflow.quality_reports` | Delegado; paridad de agregados pendiente |
+| 28 | Rejilla horaria, huecos y duplicados | `TemporalValidator` | Implementado; test unitario añadido |
+| 29 | Sensibilidad Spearman a umbrales GHI 0/5/10/50/100 | `SolarDataQuality.ghi_threshold_sensitivity` | Implementado; contraste numérico pendiente |
+| 30 | Heatmap Spearman y distribuciones entre plantas | `SolarVisualization.correlation_eda` | Implementado; paridad de figuras pendiente |
+| 31 | Descarga de fichas técnicas COES | `FichaDownloader` | Implementado; validación de los archivos locales pendiente |
+| 32 | Parser de hojas COES, campos de módulos/inversores y canonización | `COESTechnicalSheetParser`, `SolarMetadataNormalizer` | Modularizado; comparación de las fichas reales pendiente |
+| 33 | Elevación y ensamblaje de variables estáticas | `StaticFeatureBuilder`, `OpenElevationSource` | Implementado; paridad de las 11 plantas pendiente |
+| 34 | Diagnóstico del entorno CUDA | Se mantiene como comentario de diagnóstico de entorno | No es análisis científico |
+| 35–38 | Validación de esquema, TSDF, NaN de target y covariables | `SolarTrainingDataValidator` | Implementado; reporte local pendiente |
+| 39 | Métrica Pearson R para análisis | `PearsonR` | Implementado; comparar contra resultados históricos |
+| 40 | Clase de baseline Smart Persistence | `SmartPersistenceModelV2` | Existe como adaptador de modelo; no debe confundirse con el cálculo baseline del análisis |
+| 41–43 | Configuración y ejecución walk-forward | `WalkForwardDataset`, `WalkForwardFitManager`, `DailyPredictionWriter`, `WalkForwardRunner` | Descompuesto; carga/reanudación de fits locales pendiente |
+| 44–45 | Evaluación de predicciones y diagnóstico de columnas | `SolarForecastScorecard`, `SolarAnalysisWorkflow.predictions` | Implementado para nMAE, nRMSE, WQL, SQL, R, media y mediana; paridad pendiente |
+| 46–47 | Inspección interna de AutoGluon y archivos Parquet | La introspección queda encapsulada; la carga se delega a `load_predictions` | Sin lógica inline |
+| 48–50 | Baseline Smart Persistence por planta y cobertura común | `SmartPersistenceAudit.build_baseline`, `smart_persistence_audit`, `smart_persistence_coverage` | Fórmula migrada; comparar muestra/valores con artefactos originales pendiente |
+| 51–54 | Estadísticas Taylor globales y por planta | `TaylorStatistics`, `TaylorDiagramPlotter.plot`, `plot_by_asset` | Implementado; equivalencia numérica/gráfica pendiente |
+| 55 | Permutation Importance para covariables meteorológicas | `SolarPermutationImportance` y `SolarForecastPlotter.permutation_importance` | Implementado; compatibilidad de predictor real pendiente |
+| 56–59 | Acceso a modelos internos del predictor tabular | `SolarShapAnalyzer.load_booster` | Encapsulado fuera del notebook |
+| 60 | SHAP sobre DirectTabular q=0.5 | `SolarShapAnalyzer` | Implementado; versión de booster, muestra y valores SHAP pendientes de comparar |
+| 61 | Pronóstico de un día por modelo | `SolarVisualization.forecast_day` | Delegado; paridad visual pendiente |
+| 62–63 | Fiabilidad cuantílica y error por hora | `SolarForecastDiagnostics`, `SolarForecastPlotter` | Implementado; paridad de tablas/figuras pendiente |
+| 64 | Heatmap nMAE modelo × planta | `SolarForecastPlotter.model_asset_heatmap` | Implementado; paridad de agregación/figura pendiente |
+| 65 | Inspección manual de archivos TCC | `ERA5CloudCoverReader` y servicio de adquisición | Encapsulado |
+| 66–67 | nMAE por régimen de nubosidad, heatmap, barras top-3 y tablas | `SolarForecastDiagnostics.cloud_regimes`, `SolarForecastPlotter.cloud_regimes`, `ResearchTableRenderer` | Implementado; alineación local y paridad pendiente |
+| 68–70 | Dependencias y adquisición Open-Meteo Historical | Extra `solar`, `OpenMeteoHistoricalDownloader`, `openmeteo_summary` | Implementado; validación con proveedor pendiente |
+| 71 | Corrección de sesgo MBCn ERA5 → Open-Meteo | `SolarMBCnExperiment` | Implementado; comparar series corregidas pendientes |
+| 72 | KS de GHI diurno y comparación distribucional MBCn | `MBCnDiagnostics`, `mbcn_daylight_ghi` | Implementado; paridad estadística pendiente |
+| 73 | Lectura del cache histórico de tres condiciones | `cached_three_condition_results` | Implementado; archivo local requerido |
+| 74 | Inferencia separada ERA5/OM crudo/OM corregido con predictor guardado | Requiere runner de inferencia por condición y validación del predictor | **Pendiente; no se simula como implementado** |
+| 75 | Simulación de carga flexible CLEMESI y SoC | `FlexibleLoadController`, `analysis.flexible_load` | Implementado; comparar exactamente la secuencia de 24 horas pendiente |
+| 76–87 | GIS/COES/ERA5/elevación, alineación, reutilización de predictor y cold-start de planta excluida | `SolarColdStartEvaluator` cubre el adaptador de inferencia; no cubre todavía la adquisición/preparación completa | **Parcial; orquestación de datos, compatibilidad y salida pendiente** |
+| 88 | TRI Riley 5×5 / 9 km versus nMAE | `TerrainRuggednessAnalyzer`, `analysis.terrain`, `SolarForecastPlotter.terrain_association` | Implementado; comparar los 11 valores y p-valores pendiente |
+| 89–90 | SQL y pruebas pareadas/Wilcoxon | `PairedForecastTests`, `ThreeConditionExperiment.paired_wilcoxon` | Infraestructura implementada; paridad de muestras/métricas pendiente |
 
-## Final notebook form
+## Criterios para cerrar equivalencia
 
-After scientific comparisons, an orchestration cell should be short and delegate its work:
+Para cada fila con paridad pendiente se debe comparar, usando los mismos inputs originales: columnas y dtypes, número de filas, claves `(item_id, timestamp)`, cobertura temporal, NaN, unidades, parámetros, valores y agregaciones. Para figuras se comparan datos de origen y escalas además del aspecto visual. Un test de importación o una ejecución sin excepción no constituye evidencia de equivalencia.
 
-    cfg = Config.for_experiment("solar", "forecasting_v1")
-    workflow = SolarResearchWorkflow(cfg)
-    prepared = workflow.prepare()
-    analysis = SolarAnalysisWorkflow(workflow)
+Los artefactos históricos de `master` se restauran byte-a-byte cuando fueron retirados por la refactorización anterior. No deben regenerarse con los módulos nuevos hasta que exista una comparación documentada.
 
-Subsequent code cells call one analysis method and display its result. Acquisitions, MBCn, model fitting, SHAP and TRI remain explicit actions, never implicit side effects of opening the notebook.
+## Seguridad de ejecución
 
-No source cell is deleted until its replacement passes schema/unit tests, saved-output comparisons, figure/report comparisons and a second-run idempotency check.
+El notebook no ejecuta descargas masivas, entrenamiento, SHAP, MBCn o TRI al abrirse. Esas operaciones permanecen como llamadas explícitas del usuario. Los archivos locales de datos, modelos y predicciones no se eliminan ni sobrescriben por esta refactorización.

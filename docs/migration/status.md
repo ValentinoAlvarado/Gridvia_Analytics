@@ -1,60 +1,89 @@
-# Migration and implementation status
+# Estado de la reestructuración Nomoyra Analytics
 
-## Canonical identity
+## Identidad canónica
 
-- Python distribution: `nomoyra-analytics`.
-- Canonical import package: `nomoyra`.
-- Temporary compatibility namespace: `gridvia`.
-- Project/config/artifact label: Nomoyra Analytics.
-- GitHub remote slug: still `Gridvia_Analytics`.
+- Distribución Python: `nomoyra-analytics`.
+- Namespace: `nomoyra`.
+- Descubrimiento de paquetes: solo `nomoyra*`.
+- `src/gridvia/`: eliminado de la rama mediante esta migración.
+- Alias de almacenamiento `GRIDVIA_DRIVE_ROOT`: eliminado; usar `NOMOYRA_DRIVE_ROOT`.
+- Nombre visible del repositorio GitHub: aún conserva el slug histórico `Gridvia_Analytics`; no se ha cambiado desde este flujo de cambios.
 
-## Implemented architecture
+## Cambios implementados en el código
 
-- Layered YAML configuration: base → technology → experiment.
-- Domain objects: `EnergyAsset`, `GeoLocation`, `VariableSpec`, `ExperimentSpec`.
-- Abstract contracts: `SourceAdapter`, `DatasetRepository`, `FeatureEngineer`, `ForecastModel`, `TechnologyModule`.
-- Registries: `SourceRegistry`, `ModelRegistry`, `TechnologyRegistry`.
-- Dependency-aware `PipelineRegistry` / `PipelineRunner`.
-- Parquet dataset repository and local-first artifact storage.
-- Shared Open-Elevation coordinate cache.
-- Solar COES, ERA5-Land, ERA5-TCC, technical-sheet and Open-Meteo adapters.
-- Solar consolidation, P-vs-GHI cleaning, static features and temporal validation.
-- Smart Persistence, AutoGluon walk-forward and MBCn.
-- Solar quality, GHI-threshold Spearman, Taylor, permutation importance, SHAP, hourly error, quantile reliability, cloud regimes, MBCn diagnostics, three-condition evaluation, cold-start, TRI and flexible-load modules.
-- Temporary compatibility re-exports for previous `gridvia` imports.
+- `SolarResearchWorkflow` se mantiene como API pública, pero su adquisición, preparación y modelado pasan a mixins independientes bajo `technologies/solar/orchestration/`.
+- `SolarAnalysisWorkflow` se mantiene como fachada pública; el acceso/calidad de datos, diagnósticos, explicabilidad, experimentos y figuras se separan en servicios bajo `analysis/services/`.
+- La extracción de fichas técnicas se separa en normalización, parser de Excel y construcción de variables estáticas.
+- El walk-forward se separa en validación/firma del dataset, gestión de fits, escritura de predicciones y orquestación diaria. El módulo monolítico anterior se retira.
+- `SolarForecastScorecard` centraliza los cálculos nMAE, nRMSE, WQL, SQL y Pearson R, además de medias y medianas por modelo.
+- Smart Persistence se puede reconstruir con la fórmula de persistencia de 24 horas corregida por la razón de irradiancia Ineichen, y sus timestamps se alinean a la muestra de predicción.
+- Se amplían los diagnósticos MBCn para precipitación y GHI diurno.
+- `COESDownloader.download_month` permite una prueba de una sola mensualidad; reutiliza un archivo existente válido y preserva uno preexistente incompleto.
+- El notebook solar se conserva como un único problema científico de 91 celdas (81 código, 10 Markdown). La mayor celda de código nueva tiene 7 líneas.
+- Se restauran, desde el árbol de `master`, cinco artefactos históricos que habían sido quitados de la rama: dos figuras Pearson, la figura CLEMESI de lazo cerrado, y el PDF/CSV de TRI.
 
-## Technology implementation state
+## Estado por tecnología
 
-| Technology | State | Scope |
+| Tecnología | Estado actual | Alcance |
 |---|---|---|
-| Solar PV | First implemented domain | Extraction completed for main acquisition, preparation, model and analysis responsibilities; end-to-end scientific equivalence remains pending |
-| Wind | Planned, not implemented | Extension package/config only |
-| Hydroelectric | Planned, not implemented | Extension package/config only |
-| Thermoelectric | Planned, not implemented | Extension package/config only |
+| Solar fotovoltaica | Primer dominio implementado | Ingesta, preparación, variables estáticas, limpieza PV, baseline, walk-forward, métricas y diversos análisis existen; integraciones y equivalencia end-to-end siguen pendientes |
+| Eólica | No implementada | Solo existe el punto de extensión y configuración; no se afirma que existan modelos ni física eólica |
+| Hidroeléctrica | No implementada | Solo existe el punto de extensión y configuración; no se afirma que existan modelos ni física hidráulica |
+| Termoeléctrica | No implementada | Solo existe el punto de extensión y configuración; no se afirma que existan modelos ni balances térmicos implementados |
 
-Do not reuse physical equations across technologies simply because the data sources or variable names overlap.
+El núcleo común no define ni inventa variables o ecuaciones físicas para los tres dominios aún no implementados.
 
-## Notebook state
+## Notebook y ciencia
 
-The complete solar notebook is preserved as one active problem notebook with **91 cells (81 code, 10 Markdown)**. Its cell-to-module ledger is `docs/migration/notebook-cell-map.md`.
+- Fuente de migración: `master/main.ipynb`; notebook activo: `notebooks/solar/solar_generation_forecasting.ipynb`.
+- Se mantienen 91 celdas en el orden original y 10 celdas Markdown.
+- Todas las 81 celdas de código tienen un máximo de 10 líneas; el máximo medido al generar el archivo es 7.
+- No quedan definiciones de clases/funciones, bucles, transformaciones pandas ni cálculos estadísticos inline.
+- `docs/migration/notebook-cell-map.md` registra las 91 celdas por responsabilidad, servicio receptor y estado.
+- La inferencia de las tres condiciones meteorológicas (celda 74) no está terminada: el análisis evalúa artefactos persistidos, pero falta el runner que vuelva a inferir con el mismo predictor.
+- El flujo completo de cold-start (celdas 76–87) es parcial: existe el adaptador de inferencia, pero quedan por implementar/verificar GIS, descarga COES/ERA5, elevación, cobertura, compatibilidad de predictor y orquestación.
+- No se afirma equivalencia numérica/gráfica solo por haber trasladado el código. Donde no se han comparado los datos históricos, la equivalencia queda pendiente.
 
-The notebook has **not yet** been reduced to the final approximate 10-line code cells. Extraction into modules does not itself prove numerical equivalence. No original code cell may be removed until its outputs/tables/figures are checked against the original result and the replacement is recorded.
+## Datos, modelos, caché y almacenamiento
 
-## Scientific validation still required
+- En esta tarea no se ejecutaron entrenamientos, descargas masivas ni llamadas a proveedores.
+- Los datos originales, predictores, checkpoints, Parquet de predicciones y resultados científicos no se eliminaron ni se sobrescribieron.
+- El walk-forward nuevo preserva directorios de fit y predicción no reconocidos o desactualizados; detiene el proceso con error explicativo en vez de borrarlos.
+- El cache de artefactos existente usa ruta, tamaño, modificación y parámetros; no equivale a un hash criptográfico de todo el contenido de cada archivo.
+- Google Drive no se considera conectado ni probado. El almacenamiento externo sigue requiriendo una ruta local `NOMOYRA_DRIVE_ROOT`.
+- La rama remota no tiene directorios `.egg-info` versionados. Los metadatos instalados en el entorno local no se han inspeccionado ni eliminado, porque este flujo no tiene acceso a `.venv` en el equipo local.
 
-- Live COES and CDS requests, response schemas and credentials.
-- All 11 technical-sheet parses, GIS mappings and plant elevations.
-- ERA5 local timestamp and derived-variable parity against existing outputs.
-- Open-Meteo date/coordinate coverage, units and overlap with ERA5.
-- MBCn corrected series and diagnostics against saved original outputs.
-- AutoGluon fit-folder load/resume against actual local predictors.
-- Walk-forward prediction idempotency against local `models/walkforward_v1/` artifacts.
-- Taylor, Smart Persistence, SHAP, permutation and report equivalence.
-- TCC timestamp joins, cloud categories, three-condition inference, cold-start and TRI.
-- End-to-end controlled comparison against the original notebook.
+## Validaciones pendientes fuera del repositorio remoto
 
-## Artifact safety and storage
+La validación CI posterior al commit debe ejecutar Ruff, pytest y compileall. Además, en el checkout local existente y usando su entorno virtual actual, falta ejecutar instalación editable y comprobar los metadatos efectivos de pip. Las integraciones de COES/CDS/OSINERGMIN/Open-Meteo, el parseo de los archivos locales, la carga/reanudación de predictores y la equivalencia científica requieren datos/credenciales que no existen en el árbol Git.
 
-The cache signature uses file path, size, modification time and stage parameters; it does not compute full content hashes. Legacy Parquets can be adopted after schema checks; stale manifest-backed outputs and unrecognized model folders are preserved and cause explicit errors.
+## Renombrar el repositorio GitHub
 
-Google Drive archival is explicit through `NOMOYRA_DRIVE_ROOT`; the old `GRIDVIA_DRIVE_ROOT` remains an alias during migration. No local data or predictors are moved by a code update.
+El nombre del repositorio es un ajuste externo, no un cambio de archivos. No se realizó desde esta migración. Cuando se autorice y se quiera cambiar a `Nomoyra-Analytics`:
+
+1. Abrir el repositorio en GitHub → **Settings** → **General** → **Repository name**.
+2. Cambiarlo a `Nomoyra-Analytics` y confirmar.
+3. En el checkout local existente, actualizar solo el remote:
+   ```powershell
+   git remote set-url origin https://github.com/ValentinoAlvarado/Nomoyra-Analytics.git
+   git remote -v
+   ```
+4. Revisar enlaces, badges, integraciones y el PR. No crear un clon adicional.
+
+## Actualización y validación local
+
+Usa la carpeta de trabajo ya existente, sin clonar ni crear otro entorno:
+
+```powershell
+git switch refactor/software-multitechnology
+git pull --ff-only origin refactor/software-multitechnology
+.\.venv\Scripts\Activate.ps1
+python -m pip list | findstr /I "gridvia nomoyra"
+python -m pip install -e ".[solar,notebooks,dev]"
+python -m ruff check src tests
+python -m pytest -v
+python -m compileall -q src tests
+python -c "import importlib.util; print('nomoyra:', importlib.util.find_spec('nomoyra')); print('gridvia:', importlib.util.find_spec('gridvia'))"
+```
+
+Resultado esperado en el último comando: `nomoyra` resuelve y `gridvia` devuelve `None`. Si `pip list` muestra una distribución antigua Gridvia, inspecciónala con `python -m pip show <nombre>` y elimina solo esa distribución; no desinstales Nomoyra ni borres manualmente archivos dentro de `.venv`.

@@ -1,98 +1,58 @@
 # Nomoyra Analytics
 
-Software-only computational research platform for renewable-energy systems.
+Nomoyra Analytics is a modular computational research platform for energy-system data, forecasting and scientific evaluation.
 
-The canonical Python distribution is **nomoyra-analytics** and the import package is **nomoyra**. The GitHub repository URL retains its historical slug, `Gridvia_Analytics`, during the migration to avoid breaking existing clones and links.
+**Canonical distribution:** `nomoyra-analytics`  
+**Canonical Python namespace:** `nomoyra`
 
-Solar PV is the first implemented technology. Wind, hydroelectric and thermoelectric are explicit extension points only; their physical equations and variable schemas are not fabricated or claimed as implemented.
+## Current implementation boundary
 
-## Scope
+Solar photovoltaic generation is the first implemented technology. Its current package contains provider adapters, PV-specific data cleaning and features, model adapters, walk-forward forecasting, scientific metrics and research analyses.
 
-Version source code, experiment definitions, tests, documentation and one notebook per scientific problem. Keep raw datasets, trained predictors, checkpoints, daily predictions and generated research outputs outside Git.
+Wind, hydroelectric and thermoelectric technologies are extension points with configuration and package boundaries only. Their physics, datasets, models and validation have not yet been implemented. The shared core must not fabricate common technology variables or equations.
 
-This repository is software-only. Hardware design, PCB, embedded firmware and physical prototype files are out of scope.
+## Repository layout
 
-## Repository structure
+```text
+conf/                         base, technology and experiment YAML
+src/nomoyra/core/              shared domain, contracts, registries and execution
+src/nomoyra/data/              provider abstractions, ingestion and repositories
+src/nomoyra/evaluation/        generic metrics and evaluation contracts
+src/nomoyra/technologies/      domain-specific energy implementations
+src/nomoyra/applications/     cross-domain applications
+src/nomoyra/models/            model contracts/adapters/registry
+src/nomoyra/visualization/     reusable visual output
+notebooks/solar/               solar research orchestration notebook
+tests/                         unit, contract and integration tests
+docs/                          architecture and migration evidence
+```
 
-    conf/
-      base.yaml
-      technologies/
-        solar.yaml
-        wind.yaml
-        hydro.yaml
-        thermoelectric.yaml
-      experiments/solar/
-        forecasting_v1.yaml
+The complete code tree, including subpackages, is the source of truth. Empty directories are not used to imply implemented capability.
 
-    notebooks/solar/
-      solar_generation_forecasting.ipynb
+## Solar forecasting notebook
 
-    src/nomoyra/
-      core/                       domain, contracts, registries, execution, cache, storage
-      data/                       shared sources and dataset repositories
-      evaluation/                 technology-neutral forecast metrics
-      technologies/
-        solar/                    PV-specific data, physics, models and experiments
-        wind/                     extension boundary
-        hydro/                    extension boundary
-        thermoelectric/           extension boundary
-      applications/
-        energy_management/        software-only flexible-load simulation
+The single active problem notebook is `notebooks/solar/solar_generation_forecasting.ipynb`. It retains the original 91-cell sequence (81 code and 10 Markdown) and has a strict maximum of 10 source lines per code cell; the current maximum is 7. Scientific work is delegated to importable modules. Opening the notebook does not trigger provider downloads or model fitting.
 
-    src/gridvia/                   temporary backward-compatible re-exports
-
-## Object-oriented contracts and cardinality
-
-- One active `TechnologyModule` per registered physical technology code.
-- One `ExperimentSpec` declares exactly one target, plus zero or more covariates and static variables.
-- One technology module validates many `EnergyAsset` objects.
-- One `ModelRegistry` entry maps each model ID to one model instance; an experiment can compare multiple model IDs.
-- One `SourceRegistry` entry maps each provider/source ID to one adapter.
-- A `PipelineRegistry` contains many `PipelineStep` objects with declared dependencies, inputs, parameters and outputs.
-
-The definitions are in `src/nomoyra/core/domain.py`, `contracts.py`, `registry.py` and `execution.py`. See `docs/architecture/domain-contracts.md`.
-
-## Notebook policy
-
-The solar forecasting notebook contains the original **91 cells (81 code, 10 Markdown)**. Those source cells are preserved. The migration ledger in `docs/migration/notebook-cell-map.md` maps the original analysis responsibilities to reusable modules.
-
-The notebook has **not yet** been reduced to the target of approximately 10 lines per code cell. A code cell must not be deleted or rewritten until its replacement has been compared with the original saved outputs and scientific criteria. This prevents a second loss of research content.
+The exact cell-to-module ledger is `docs/migration/notebook-cell-map.md`. Several integrations and scientific-equivalence comparisons remain open; see `docs/migration/status.md`. A thin notebook is not evidence that every original numerical result has been reproduced.
 
 ## Installation
 
-Use the existing project virtual environment:
+Use the existing project environment:
 
-    python -m pip install -e ".[solar,notebooks,dev]"
-
-For core development tests without optional solar integrations:
-
-    python -m pip install -e ".[dev]"
-
-## Configuration
-
-Configuration precedence is:
-
-1. `conf/base.yaml`: common paths, project and storage.
-2. `conf/technologies/<technology>.yaml`: technology-specific physical/source settings.
-3. `conf/experiments/<technology>/<experiment>.yaml`: dates, target, covariates, models and experiment parameters.
-
-    from nomoyra.core import Config
-    cfg = Config.for_experiment("solar", "forecasting_v1")
-
-Do not commit machine-specific paths, credentials, cookies, API keys or secrets.
-
-## Data, predictors and Google Drive
-
-Raw data stay under `data/`; model fits and prediction archives stay under `models/`. Both are excluded from Git. The walk-forward runner keeps the pre-existing `models/walkforward_v1/` location.
-
-`ArtifactCache` records inputs, parameters and output metadata. Valid legacy Parquets can be adopted after schema checks. Recognized AutoGluon fits and daily prediction Parquets are preserved and reused. A stale or malformed manifest-backed output causes an explicit error instead of silent overwrite.
-
-Google Drive for desktop can be configured with `NOMOYRA_DRIVE_ROOT`. Archiving is explicit and writes a zip plus SHA-256 file; the workflow does not move or delete local datasets or predictors.
+```powershell
+python -m pip install -e ".[solar,notebooks,dev]"
+```
 
 ## Validation
 
-    python -m ruff check src tests
-    python -m pytest -v
-    python -m compileall -q src tests
+```powershell
+python -m ruff check src tests
+python -m pytest -v
+python -m compileall -q src tests
+```
 
-Live COES/CDS/Open-Meteo/GIS integration and numerical equivalence of every extracted analysis remain separate validation gates. Review `docs/migration/status.md` before running expensive acquisition, MBCn or model fitting.
+## Data and artifact safety
+
+Local datasets, fitted models, checkpoints, forecasts and research outputs are not part of routine code cleanup. The project preserves unrecognized or stale model artifacts rather than silently replacing them. External storage can be configured using `NOMOYRA_DRIVE_ROOT`; no Google Drive connection is implied by this setting.
+
+See `docs/migration/status.md` for exact implementation status and local validation gates.

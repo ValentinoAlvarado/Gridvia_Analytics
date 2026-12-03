@@ -40,6 +40,15 @@ class MBCnDiagnostics:
                     corrected_frame[variable].dropna(), reference[variable].dropna()
                 ).statistic),
             }
+        reference_wet = reference.loc[
+            reference["precip_mm"] > 0.1, "precip_mm"
+        ].dropna()
+        raw_wet = raw_frame.loc[
+            raw_frame["precip_mm"] > 0.1, "precip_mm"
+        ].dropna()
+        corrected_wet = corrected_frame.loc[
+            corrected_frame["precip_mm"] > 0.1, "precip_mm"
+        ].dropna()
         report["precip_mm"] = {
             "dry_fraction_error_raw": float(abs(
                 (raw_frame["precip_mm"] <= 0.1).mean()
@@ -49,6 +58,12 @@ class MBCnDiagnostics:
                 (corrected_frame["precip_mm"] <= 0.1).mean()
                 - (reference["precip_mm"] <= 0.1).mean()
             )),
+            "ks_wet_intensity_raw": float(
+                ks_2samp(raw_wet, reference_wet).statistic
+            ) if len(raw_wet) and len(reference_wet) else float("nan"),
+            "ks_wet_intensity_corrected": float(
+                ks_2samp(corrected_wet, reference_wet).statistic
+            ) if len(corrected_wet) and len(reference_wet) else float("nan"),
         }
         return report
 

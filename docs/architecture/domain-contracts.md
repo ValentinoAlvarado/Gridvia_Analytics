@@ -90,6 +90,4 @@ The current cache signature uses canonical path, file size and modification time
 
 ## Namespace migration
 
-`nomoyra` is the canonical Python namespace. `gridvia` contains temporary backward-compatible re-exports. Remove it only after external scripts and local notebooks no longer import `gridvia`.
-
-The GitHub repository slug remains `Gridvia_Analytics`; source/package migration does not rename the GitHub remote.
+`nomoyra` is the only supported Python namespace and the only namespace included in the distribution. The former `gridvia` compatibility package and import aliases are removed on this branch; callers must import from `nomoyra`. The GitHub repository slug is an external repository setting and is handled separately in `docs/migration/status.md`.
