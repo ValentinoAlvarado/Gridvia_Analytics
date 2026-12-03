@@ -75,10 +75,22 @@ class COESDownloader(DataSource):
     @staticmethod
     def _is_csv(response: requests.Response) -> bool:
         content_type = response.headers.get("Content-Type", "").lower()
-        return (
-            response.status_code == 200
-            and len(response.content) > 2_000
-            and any(token in content_type for token in ("csv", "text", "octet"))
+        accepted_type = any(
+            token in content_type
+            for token in ("csv", "octet-stream", "vnd.ms-excel", "text/plain")
+        )
+        if response.status_code != 200 or len(response.content) <= 2_000:
+            return False
+        if not accepted_type or "text/html" in content_type:
+            return False
+
+        sample = response.content[:8_192].decode("utf-8-sig", errors="replace").lstrip()
+        if sample.lower().startswith(("<!doctype html", "<html", "{", "[")):
+            return False
+        candidate_rows = [line for line in sample.splitlines()[:10] if line.strip()]
+        return any(
+            any(delimiter in line for delimiter in (",", ";", "\\t"))
+            for line in candidate_rows
         )
 
     def _download_month(
