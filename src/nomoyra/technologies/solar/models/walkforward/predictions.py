@@ -53,19 +53,15 @@ class DailyPredictionWriter:
         )
         if current:
             return False
-        if output_path.is_file():
-            if self.artifact_cache.has_manifest(stage):
+        if output_path.exists():
+            if not self.artifact_cache.has_manifest(stage):
                 raise RuntimeError(
-                    f"Daily prediction is stale and was preserved: {output_path}"
+                    f"Existing prediction has no Nomoyra provenance manifest and "
+                    f"was preserved without reuse: {output_path}"
                 )
-            existing = pd.read_parquet(output_path)
-            if existing.empty or not self.REQUIRED_COLUMNS.issubset(existing.columns):
-                raise RuntimeError(
-                    f"Legacy prediction schema is invalid and was preserved: "
-                    f"{output_path}"
-                )
-            self.artifact_cache.record(stage, [output_path], inputs, parameters)
-            return False
+            raise RuntimeError(
+                f"Existing prediction is stale and was preserved: {output_path}"
+            )
 
         context = base[
             (base["timestamp"] < day) & base["item_id"].isin(eligible_assets)
@@ -107,6 +103,11 @@ class DailyPredictionWriter:
             how="left",
             validate="many_to_one",
         )
+        missing = self.REQUIRED_COLUMNS - set(combined.columns)
+        if missing:
+            raise RuntimeError(
+                f"Generated prediction is missing required columns: {sorted(missing)}"
+            )
         combined["dia"] = day
         temporary = output_path.with_name(f"{output_path.stem}.tmp.parquet")
         combined.to_parquet(temporary, index=False)

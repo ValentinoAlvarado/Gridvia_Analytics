@@ -42,17 +42,6 @@ class WalkForwardFitManager:
         data_hash: str,
         static_hash: str,
     ):
-        from autogluon.timeseries import TimeSeriesPredictor
-        from autogluon.timeseries.configs.hyperparameter_presets import (
-            get_hyperparameter_presets,
-        )
-
-        presets = get_hyperparameter_presets()
-        if self.preset not in presets:
-            raise ValueError(
-                f"Unknown AutoGluon preset {self.preset!r}; "
-                f"available: {sorted(presets)}"
-            )
         fit_path = self.fit_dir / f"fit_{day:%Y%m%d}"
         predictor_file = fit_path / "predictor.pkl"
         context_hash = hashlib.sha256(
@@ -78,16 +67,22 @@ class WalkForwardFitManager:
 
         loaded = trained = False
         if fit_path.exists():
-            if self.artifact_cache.has_manifest(fit_stage) and not fit_current:
+            if not self.artifact_cache.has_manifest(fit_stage):
+                raise RuntimeError(
+                    f"Existing fit has no Nomoyra provenance manifest and was "
+                    f"preserved without loading: {fit_path}"
+                )
+            if not fit_current:
                 raise RuntimeError(
                     f"Existing fit is stale and was preserved: {fit_path}. "
                     "Use a new experiment ID after archiving the old fit."
                 )
             if not predictor_file.is_file():
                 raise RuntimeError(
-                    f"Existing fit is not a recognized AutoGluon predictor: "
-                    f"{fit_path}; it was preserved."
+                    f"Manifested fit has no predictor.pkl and was preserved: {fit_path}"
                 )
+            from autogluon.timeseries import TimeSeriesPredictor
+
             try:
                 predictor = TimeSeriesPredictor.load(str(fit_path))
             except Exception as exc:
@@ -95,12 +90,19 @@ class WalkForwardFitManager:
                     f"Existing predictor could not be loaded and was preserved: "
                     f"{fit_path}"
                 ) from exc
-            if not fit_current:
-                self.artifact_cache.record(
-                    fit_stage, [fit_path], [], fit_parameters
-                )
             loaded = True
         else:
+            from autogluon.timeseries import TimeSeriesPredictor
+            from autogluon.timeseries.configs.hyperparameter_presets import (
+                get_hyperparameter_presets,
+            )
+
+            presets = get_hyperparameter_presets()
+            if self.preset not in presets:
+                raise ValueError(
+                    f"Unknown AutoGluon preset {self.preset!r}; "
+                    f"available: {sorted(presets)}"
+                )
             predictor = TimeSeriesPredictor(
                 prediction_length=self.prediction_length,
                 target="potencia_mw",
