@@ -16,6 +16,7 @@ paths:
   fichas: data/raw/fichas
   openmeteo: data/raw/openmeteo_hf
   experiments: artifacts/experiments
+  models: models
   figures: artifacts/figures
   reports: artifacts/reports
   logs: artifacts/logs

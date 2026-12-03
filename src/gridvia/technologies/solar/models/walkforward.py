@@ -10,7 +10,7 @@ import pandas as pd
 
 
 class WalkForwardRunner:
-    """Monthly refit / daily forecast walk-forward runner for the solar experiment."""
+    """Monthly refit / daily forecast runner that resumes established local fits."""
 
     def __init__(self, cfg) -> None:
         workflow = cfg["modelo"]["walkforward"]
@@ -27,9 +27,10 @@ class WalkForwardRunner:
         raw_frequency = cfg.get("resolucion", {}).get("coes_salida", "1h")
         self.frequency = "h" if raw_frequency in {"1h", "60min"} else raw_frequency
 
-        experiment_id = cfg.get("experiment", {}).get("id", "solar_forecasting")
-        self.experiment_dir = cfg.path("experiments") / "solar" / experiment_id
-        self.wf_dir = self.experiment_dir / "models" / "walkforward_v1"
+        # This path deliberately preserves the pre-refactor model store.
+        # Existing fit_YYYYMMDD predictors and daily Parquets are reused here.
+        self.experiment_dir = cfg.path("models")
+        self.wf_dir = self.experiment_dir / "walkforward_v1"
         self.fit_dir = self.wf_dir / "fits"
         self.pred_dir = self.wf_dir / "preds"
 
@@ -64,8 +65,8 @@ class WalkForwardRunner:
     def run(self, largo_unificado: pd.DataFrame, df_static: pd.DataFrame) -> dict:
         """Run/resume expanding-window refits and daily forecasts.
 
-        Each daily forecast is written to a separate Parquet file. A fit is
-        reused until STRIDE_DIAS elapses. Existing complete outputs are skipped.
+        Existing predictors are loaded from models/walkforward_v1/fits and
+        existing daily prediction Parquets are skipped.
         """
         required = {"item_id", "timestamp", "potencia_mw", *self.covariates}
         missing = required - set(largo_unificado.columns)

@@ -19,6 +19,7 @@ def test_solar_experiment_configuration_layers() -> None:
     assert cfg["limpieza"]["mode"] == "full_day_only"
     assert len(cfg.plantas) == 11
     assert cfg.path("experiments") == ROOT / "artifacts" / "experiments"
+    assert cfg.path("models") == ROOT / "models"
 
 
 def test_configuration_deep_merge() -> None:

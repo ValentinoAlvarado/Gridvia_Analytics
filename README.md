@@ -2,11 +2,11 @@
 
 Computational research software for renewable-energy systems.
 
-Gridvia is organized as one Python package with reusable platform components and independent technology-specific scientific models. The repository currently contains a solar-generation research workflow. Wind, hydroelectric and thermoelectric implementations are future work, not completed modules.
+Gridvia is one Python package with reusable platform components and independent technology-specific scientific models. The current implemented research workflow is solar generation forecasting. Wind, hydroelectric and thermoelectric implementations are future work, not completed modules.
 
 ## Scope
 
-Version source code, experiment definitions, notebooks, tests and documentation. Keep raw datasets, trained predictors, model checkpoints, prediction archives and generated research outputs outside Git.
+Version source code, experiment definitions, one notebook per research problem, tests and documentation. Keep raw datasets, trained predictors, model checkpoints, prediction archives and generated research outputs outside Git.
 
 This is a software-only repository. Hardware schematics, PCB layouts, embedded firmware and physical prototypes belong in separate engineering projects.
 
@@ -18,15 +18,15 @@ This is a software-only repository. Hardware schematics, PCB layouts, embedded f
       experiments/solar/forecasting_v1.yaml
 
     notebooks/
-      solar/                  Thin experiment entry points
-      solar/legacy/           Original research notebooks; migration reference
+      solar/
+        solar_generation_forecasting.ipynb
 
     src/gridvia/
-      core/                   Layered config and artifact storage
+      core/                   Configuration, stage cache and artifact storage
       data/sources/           Shared source interface
       evaluation/             Shared evaluation metrics
       technologies/solar/
-        sources/              COES / ERA5 / technical-sheet adapters
+        sources/              COES / ERA5 / Open-Meteo adapters
         data/                 Consolidation, physical cleaning, validation
         features/             Static solar-plant features
         models/               Smart persistence and walk-forward forecasting
@@ -35,6 +35,12 @@ This is a software-only repository. Hardware schematics, PCB layouts, embedded f
 
     tests/
     docs/
+
+## Notebook policy
+
+There is one operational notebook for the solar-generation forecasting problem. Acquisition, preprocessing, MBCn and walk-forward training are stages inside that notebook; they are not separate notebooks. Each code cell is kept below approximately 50 lines and delegates implementation to modules under `src/gridvia/`.
+
+The notebook checks existing COES CSVs, ERA5 files, technical sheets, Open-Meteo Parquets, MBCn outputs, AutoGluon fits and daily prediction Parquets before doing work. Intermediate Parquet files use an input/parameter/output stage manifest. If an older Parquet exists without a manifest, the notebook adopts it once after a schema check and records the current inputs.
 
 ## Environment
 
@@ -50,9 +56,9 @@ Install only the base package and development tools for core utilities:
 
 Configuration is layered in this order:
 
-1. conf/base.yaml: common paths and project settings.
-2. conf/technologies/solar.yaml: solar sources, physical cleaning rules and plant registry.
-3. conf/experiments/solar/forecasting_v1.yaml: dates, forecasting parameters and evaluation settings.
+1. `conf/base.yaml`: common paths and project settings.
+2. `conf/technologies/solar.yaml`: solar sources, physical cleaning rules and plant registry.
+3. `conf/experiments/solar/forecasting_v1.yaml`: dates, forecasting parameters and evaluation settings.
 
 Load the active solar experiment:
 
@@ -63,11 +69,9 @@ Do not put machine-specific absolute paths, cookies, API keys or credentials in 
 
 ## Data and model artifacts
 
-Default local locations are under data/ and artifacts/; both are excluded from Git. Configure Google Drive for desktop with GRIDVIA_DRIVE_ROOT to archive completed experiment artifacts:
+Raw datasets live under `data/`; existing trained models and walk-forward outputs live under the repository-root `models/` directory. Both are excluded from Git. The walk-forward runner deliberately uses `models/walkforward_v1/` so it resumes the existing `fit_YYYYMMDD` directories and daily predictions instead of creating a second model store.
 
-    $env:GRIDVIA_DRIVE_ROOT = "G:\My Drive"
-
-Use gridvia.core.storage.ArtifactStore to create local experiment directories and archive completed runs. Training should occur locally; archive only after the run finishes. This repository does not use the Google Drive API or store Google credentials.
+Google Drive archival is a separate operation and has not been connected to the model store yet. Do not move the existing model directories until the Drive root is configured and a verified archive has been created.
 
 ## Scientific reproducibility
 
@@ -75,4 +79,4 @@ Every experiment should record its configuration, source data provenance, code r
 
 ## Current implementation status
 
-Read docs/migration/status.md before relying on any pipeline component. The original notebooks are retained under notebooks/solar/legacy/ as evidence and migration references; they are not the intended execution interface.
+Read `docs/migration/status.md` before relying on any pipeline component. The original multi-cell notebook remains recoverable from the pre-refactor Git history; this branch contains one operational solar notebook. Taylor diagrams, permutation importance, SHAP, reliability/error reports, cloud-regime analysis, cold-start, three-condition comparisons and TRI statistics are not yet fully migrated into tested modules.
