@@ -7,7 +7,6 @@ from typing import Any
 
 import pandas as pd
 
-
 HOURLY_VARIABLES = [
     "shortwave_radiation",
     "temperature_2m",
