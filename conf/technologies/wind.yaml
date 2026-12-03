@@ -1,0 +1,11 @@
+technology:
+  id: wind
+  name: Wind power
+  status: planned_not_implemented
+  variables: []
+  models: []
+  implementation_gate:
+    - define turbine and wind-farm asset ontology
+    - define wind speed, direction, density and turbine-state variables
+    - define power curve and wake assumptions with source provenance
+    - validate physical units and temporal aggregation

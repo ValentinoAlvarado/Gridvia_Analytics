@@ -1,0 +1,26 @@
+project:
+  name: Nomoyra Analytics
+  version: 0.2.0
+  description: Modular computational research software for renewable-energy systems
+
+timezone: America/Lima
+
+paths:
+  data_root: data
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  coes_csv: data/raw/coes_csv
+  era5_land: data/raw/era5_land
+  era5_tcc: data/raw/era5_tcc
+  fichas: data/raw/fichas
+  openmeteo: data/raw/openmeteo_hf
+  experiments: artifacts/experiments
+  models: models
+  figures: artifacts/figures
+  reports: artifacts/reports
+  logs: artifacts/logs
+
+storage:
+  local_artifact_root: artifacts/experiments
+  drive_archive_folder: Nomoyra_Analytics

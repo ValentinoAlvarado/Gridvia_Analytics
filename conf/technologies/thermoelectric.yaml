@@ -1,0 +1,11 @@
+technology:
+  id: thermoelectric
+  name: Thermoelectric power
+  status: planned_not_implemented
+  variables: []
+  models: []
+  implementation_gate:
+    - define generating-unit and fuel asset ontology
+    - define fuel flow, heat input, heat rate and thermal efficiency
+    - define startup, shutdown and dispatch constraints
+    - define emissions and auxiliary-load boundaries

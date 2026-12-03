@@ -1,0 +1,114 @@
+technology:
+  id: solar
+  name: Solar photovoltaic
+  status: implemented_research_workflow
+
+resolucion:
+  coes_nativa: 15min
+  coes_salida: 1h
+  era5: 1h
+  solcast: 15min
+
+limpieza:
+  umbral_gen: 0.05
+  umbral_meses: 18
+  ghi_alto: 200.0
+  ghi_cero: 0.001
+  pct_nominal_min: 0.01
+  pct_horas_min: 0.80
+  # Reproduce la regla final corregida del notebook (celda 25).
+  # pointwise y combined siguen disponibles como alternativas explícitas.
+  mode: full_day_only
+
+fuentes:
+  coes:
+    base_url: https://www.coes.org.pe/Portal/mediciones/medidoresgeneracion
+    tipo: "3"
+  coes_fichas:
+    base_url: https://www.coes.org.pe/Portal/equipamiento/fichatecnica
+    id_ficha: "35"
+    ids:
+      CARHUAQUERO: 23437
+      CLEMESI: 22189
+      INTIPAMPA: 17796
+      MAJES: 13402
+      MATARANI: 23256
+      MOQUEGUA_FV: 14762
+      PANAMERICANA: 13533
+      REPARTICION: 13399
+      RUBI: 18074
+      TACNA: 13503
+      YARUCAYA: 21771
+  era5:
+    dataset_land: reanalysis-era5-land-timeseries
+    dataset_tcc: reanalysis-era5-single-levels-timeseries
+    variables:
+      - surface_solar_radiation_downwards
+      - 2m_temperature
+      - 2m_dewpoint_temperature
+      - 10m_u_component_of_wind
+      - 10m_v_component_of_wind
+      - surface_pressure
+      - total_precipitation
+  elevacion:
+    url: https://api.open-elevation.com/api/v1/lookup
+  gis_osinergmin:
+    url: https://gisem.osinergmin.gob.pe/serverosih/rest/services/Electricidad/ELECTRICIDAD/MapServer/11/query
+
+plantas:
+  plantas:
+    - item_id: MATARANI
+      lat: -16.740078
+      lon: -71.934723
+      inicio_csv: "2024-07-01"
+      nombre_gis: MATARANI
+    - item_id: MOQUEGUA_FV
+      lat: -17.542203
+      lon: -71.023918
+      inicio_csv: "2018-01-01"
+      nombre_gis: MOQUEGUA SOLAR
+    - item_id: PANAMERICANA
+      lat: -17.544892
+      lon: -71.039051
+      inicio_csv: "2018-01-01"
+      nombre_gis: PANAMERICANA SOLAR
+    - item_id: REPARTICION
+      lat: -16.571981
+      lon: -71.816628
+      inicio_csv: "2018-01-01"
+      nombre_gis: REPARTICION
+    - item_id: RUBI
+      lat: -17.244298
+      lon: -71.184246
+      inicio_csv: "2018-01-01"
+      nombre_gis: RUBI
+    - item_id: TACNA
+      lat: -17.994644
+      lon: -70.334853
+      inicio_csv: "2018-01-01"
+      nombre_gis: TACNA SOLAR
+    - item_id: YARUCAYA
+      lat: -11.038135
+      lon: -77.097295
+      inicio_csv: "2021-08-01"
+      nombre_gis: YARUCAYA
+    - item_id: MAJES
+      lat: -16.434934
+      lon: -72.221941
+      inicio_csv: "2018-01-01"
+      nombre_gis: MAJES
+    - item_id: INTIPAMPA
+      lat: -17.231000
+      lon: -70.864138
+      inicio_csv: "2018-01-01"
+      nombre_gis: INTIPAMPA
+    - item_id: CLEMESI
+      lat: -17.243322
+      lon: -71.189617
+      inicio_csv: "2018-01-01"
+      nombre_gis: CLEMESÍ
+    - item_id: CARHUAQUERO
+      lat: -6.610074
+      lon: -79.251072
+      inicio_csv: "2018-01-01"
+      nombre_gis: CARHUAQUERO
