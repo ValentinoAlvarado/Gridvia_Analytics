@@ -49,18 +49,20 @@ El núcleo común no define ni inventa variables o ecuaciones físicas para los 
 - En esta tarea no se ejecutaron entrenamientos, descargas masivas ni llamadas a proveedores.
 - Los datos originales, predictores, checkpoints, Parquet de predicciones y resultados científicos no se eliminaron ni se sobrescribieron.
 - El walk-forward nuevo preserva directorios de fit y predicción no reconocidos o desactualizados; detiene el proceso con error explicativo en vez de borrarlos.
+- El walk-forward no carga ni adopta predictores o Parquet preexistentes sin un manifiesto de procedencia Nomoyra válido. Los conserva byte-for-byte y falla explícitamente para revisión; no los declara actuales por inspeccionar solo sus nombres o columnas.
 - El cache de artefactos existente usa ruta, tamaño, modificación y parámetros; no equivale a un hash criptográfico de todo el contenido de cada archivo.
 - Google Drive no se considera conectado ni probado. El almacenamiento externo sigue requiriendo una ruta local `NOMOYRA_DRIVE_ROOT`.
 - La rama remota no tiene directorios `.egg-info` versionados. Los metadatos instalados en el entorno local no se han inspeccionado ni eliminado, porque este flujo no tiene acceso a `.venv` en el equipo local.
 
 ## Validación CI completada en el repositorio remoto
 
-GitHub Actions, ejecución de push **#53**, commit `b1374258f5486673d6ae2f02971154fc859ddb5c`:
+GitHub Actions, ejecución de push **#57** y pull request **#58**, commit `ff9aaf657efe5fdc60bf2d3a578ce0ef1fb02a28`:
 
 - Instalación editable `.[dev]`: aprobada.
-- `python -m ruff check src tests`: aprobado.
-- `python -m pytest`: **43 passed**.
+- `python -m ruff check src tests`: aprobado (`All checks passed`).
+- `python -m pytest`: **45 passed**.
 - `python -m compileall -q src tests`: aprobado.
+- Ejecuciones push y pull request: ambas concluidas con `success`.
 - Entorno de CI: Python 3.13.18 en Linux.
 
 La CI de este repositorio instala el extra `dev`, no todos los extras `solar` y `notebooks`. Por tanto, no sustituye la validación de instalación completa en el entorno local del usuario.
