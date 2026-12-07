@@ -161,7 +161,7 @@ class COESDownloader(DataSource):
             char for char in unicodedata.normalize("NFD", value)
             if unicodedata.category(char) != "Mn"
         )
-        value = re.sub(r"\\s+", "_", value)
+        value = re.sub(r"\s+", "_", value)
         return re.sub(r"_+", "_", value)
 
     def _mapeo(self) -> dict[str, str]:
