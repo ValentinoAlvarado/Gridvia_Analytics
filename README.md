@@ -56,3 +56,12 @@ python -m compileall -q src tests
 Local datasets, fitted models, checkpoints, forecasts and research outputs are not part of routine code cleanup. The project preserves unrecognized or stale model artifacts rather than silently replacing them. External storage can be configured using `NOMOYRA_DRIVE_ROOT`; no Google Drive connection is implied by this setting.
 
 See `docs/migration/status.md` for exact implementation status and local validation gates.
+
+
+## Product direction: Nomoyra Grid Shield
+
+The selected next product direction is **Nomoyra Grid Shield**, a predictive supervisory controller for continuity of prioritized loads in existing PV+BESS installations. It uses probabilistic PV generation forecasts, site telemetry and a dynamic energy reserve policy to anticipate deficits and manage only approved secondary-load feeders. It does not replace or override native inverter, MPPT, BMS or protection functions.
+
+The product and embedded-system requirements, research hypothesis, mathematical starting point, safety boundary, SIL/HIL plan, commercial assumptions and staged engineering backlog are documented in [the Grid Shield product and embedded engineering charter](docs/product/nomoyra-grid-shield-charter.md).
+
+This is an approved development direction, not a claim of commercial validation or field-proven control. The immediate next step is a hardware/interface inventory and a hardware-independent supervisory core with simulation and tests. Live actuation remains disabled until device-specific engineering and safety acceptance are complete.
